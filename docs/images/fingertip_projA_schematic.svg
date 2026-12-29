@@ -1,0 +1,369 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="860" viewBox="0 0 1480 860">
+  <defs>
+    <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#991B1B"/>
+    </marker>
+    <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1F2937"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1D4ED8"/>
+    </marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arrIndigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#4338CA"/>
+    </marker>
+    <style>
+      text {
+        font-family: "Times New Roman", "SimSun", "Songti SC", "Microsoft YaHei", serif;
+        fill: #111827;
+      }
+      .zone { font-size: 12px; font-weight: 700; fill: #334155; font-family: "Microsoft YaHei", sans-serif; }
+      .btitle { font-size: 12.5px; font-weight: 700; fill: #0F172A; font-family: "Microsoft YaHei", sans-serif; }
+      .bsub { font-size: 10px; fill: #475569; font-family: "Microsoft YaHei", sans-serif; }
+      .pin { font-size: 10.2px; font-weight: 700; fill: #1E293B; font-family: "Consolas", monospace; }
+      .pinsm { font-size: 9.3px; fill: #334155; font-family: "Consolas", monospace; }
+      .note-red { font-size: 10.2px; font-weight: 700; fill: #991B1B; font-family: "Microsoft YaHei", sans-serif; }
+    </style>
+  </defs>
+
+  <rect width="1480" height="860" fill="#FFFFFF"/>
+
+  <!-- Zone (a): 12V Actuation & Thermal Stage -->
+  <rect x="20" y="16" width="1440" height="252" rx="3" fill="#FCFCFD" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="6,4"/>
+  <text x="34" y="36" class="zone">(a) 12 V 运动执行与指尖预热子系统（Actuation &amp; Thermal Stage · 12 V / 3 A 独立供电，与 ESP32 正极隔离、仅共地）</text>
+
+  <!-- Zone (b): ESP32-S3 Controller & PC Link -->
+  <rect x="20" y="302" width="1440" height="222" rx="3" fill="#FCFCFD" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="6,4"/>
+  <text x="34" y="516" class="zone">(b) 主控同步采集与上位机算法链路（Controller &amp; Active Sensing Stage · USB 5 V 独立供电）</text>
+
+  <!-- Zone (c): 3-Modal Tactile Sensing Stage -->
+  <rect x="20" y="554" width="1440" height="240" rx="3" fill="#FCFCFD" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="6,4"/>
+  <text x="34" y="784" class="zone">(c) 三模态仿生触觉感知子系统（3.3 V 逻辑供电：力-位移按压 · 薄膜瞬态温降 · 高速 SPI 滑动振动）</text>
+
+
+  <rect x="38" y="58" width="180" height="164" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <rect x="38" y="58" width="180" height="22" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.1"/>
+  <text x="128" y="73" text-anchor="middle" class="btitle">12 V 3 A 电源适配器</text>
+  <rect x="64" y="96" width="128" height="48" rx="2" fill="#F8FAFC" stroke="#475569" stroke-width="1.2"/>
+  <text x="128" y="116" text-anchor="middle" class="pin" fill="#991B1B">DC 12 V / 3 A</text>
+  <text x="128" y="134" text-anchor="middle" class="bsub">DC5521 母头分线输出</text>
+  <rect x="52" y="156" width="152" height="54" rx="2" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1" stroke-dasharray="3,2"/>
+  <text x="128" y="175" text-anchor="middle" class="note-red">12 V 正极严格隔离</text>
+  <text x="128" y="191" text-anchor="middle" class="bsub">严禁接入 ESP32 任意引脚</text>
+  <text x="128" y="205" text-anchor="middle" class="bsub">仅黑线 GND 与主控共地</text>
+
+<circle cx="218" cy="108" r="3.2" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.4"/>
+<circle cx="218" cy="134" r="3.2" fill="#FFFFFF" stroke="#1F2937" stroke-width="1.4"/>
+<path d="M 218 108 L 246 108 L 246 48 L 1110 48" fill="none" stroke="#991B1B" stroke-width="2.2"/>
+<text x="850" y="44" class="pinsm" font-weight="700" fill="#991B1B">+12 V 动力母线（红线）</text>
+<line x1="218" y1="134" x2="238" y2="134" stroke="#1F2937" stroke-width="1.6"/>
+<line x1="238" y1="134" x2="238" y2="144" stroke="#1F2937" stroke-width="1.5"/><line x1="229" y1="144" x2="247" y2="144" stroke="#1F2937" stroke-width="1.5"/><line x1="232" y1="148" x2="244" y2="148" stroke="#1F2937" stroke-width="1.3"/><line x1="235.5" y1="152" x2="240.5" y2="152" stroke="#1F2937" stroke-width="1.2"/>
+
+  <rect x="286" y="68" width="324" height="176" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <rect x="286" y="68" width="324" height="22" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.1"/>
+  <text x="448" y="83" text-anchor="middle" class="btitle">X 轴水平短滑单元（GX28 T6×4 100 mm）</text>
+  <!-- Driver sub-box -->
+  <rect x="300" y="102" width="144" height="92" rx="2" fill="#F8FAFC" stroke="#475569" stroke-width="1.2"/>
+  <text x="372" y="120" text-anchor="middle" class="pin">TMC2209 #1</text>
+  <text x="372" y="136" text-anchor="middle" class="bsub">42驱动扩展板 (64细分)</text>
+  <text x="372" y="152" text-anchor="middle" class="bsub">静音模式 · Vref 0.65 V</text>
+  <text x="372" y="168" text-anchor="middle" class="pinsm">逻辑供电: 3.3 V / GND</text>
+  <text x="372" y="184" text-anchor="middle" class="pinsm" fill="#991B1B">动力输入: 12 V</text>
+  <!-- Motor & Endstop sub-box -->
+  <line x1="444" y1="136" x2="478" y2="136" stroke="#1E293B" stroke-width="1.6" marker-end="url(#arrDark)"/>
+  <text x="461" y="129" text-anchor="middle" class="pinsm">4线</text>
+  <rect x="480" y="102" width="116" height="58" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+  <circle cx="510" cy="131" r="16" fill="#F8FAFC" stroke="#1E293B" stroke-width="1.4"/>
+  <text x="510" y="136" text-anchor="middle" font-size="13" font-weight="700">M</text>
+  <text x="562" y="126" text-anchor="middle" class="pin">28步进</text>
+  <text x="562" y="142" text-anchor="middle" class="bsub">水平滑移</text>
+  <rect x="480" y="168" width="116" height="26" rx="2" fill="#FFFFFF" stroke="#475569" stroke-width="1.1"/>
+  <text x="538" y="185" text-anchor="middle" class="bsub">X 轴机械限位开关</text>
+  <!-- Bottom pins -->
+  <text x="326" y="235" text-anchor="middle" class="pinsm" fill="#4338CA">STEP</text>
+  <text x="372" y="235" text-anchor="middle" class="pinsm" fill="#4338CA">DIR</text>
+  <text x="418" y="235" text-anchor="middle" class="pinsm" fill="#4338CA">EN</text>
+  <text x="538" y="235" text-anchor="middle" class="pinsm" fill="#0F766E">X_LIM</text>
+
+<line x1="340" y1="48" x2="340" y2="68" stroke="#991B1B" stroke-width="2.0"/>
+<circle cx="340" cy="48" r="3.6" fill="#991B1B"/>
+<circle cx="340" cy="68" r="3.2" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.4"/>
+<circle cx="326" cy="244" r="3.2" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+<circle cx="372" cy="244" r="3.2" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+<circle cx="418" cy="244" r="3.2" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+<circle cx="538" cy="244" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+
+  <rect x="646" y="68" width="324" height="176" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <rect x="646" y="68" width="324" height="22" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.1"/>
+  <text x="808" y="83" text-anchor="middle" class="btitle">Z 轴垂直按压单元（GX28 T6×4 100 mm）</text>
+  <rect x="660" y="102" width="144" height="92" rx="2" fill="#F8FAFC" stroke="#475569" stroke-width="1.2"/>
+  <text x="732" y="120" text-anchor="middle" class="pin">TMC2209 #2</text>
+  <text x="732" y="136" text-anchor="middle" class="bsub">42驱动扩展板 (64细分)</text>
+  <text x="732" y="152" text-anchor="middle" class="bsub">实测 3200 步/mm · 0.65 V</text>
+  <text x="732" y="168" text-anchor="middle" class="pinsm">逻辑供电: 3.3 V / GND</text>
+  <text x="732" y="184" text-anchor="middle" class="pinsm" fill="#991B1B">动力输入: 12 V</text>
+  <line x1="804" y1="136" x2="838" y2="136" stroke="#1E293B" stroke-width="1.6" marker-end="url(#arrDark)"/>
+  <text x="821" y="129" text-anchor="middle" class="pinsm">4线</text>
+  <rect x="840" y="102" width="116" height="58" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+  <circle cx="870" cy="131" r="16" fill="#F8FAFC" stroke="#1E293B" stroke-width="1.4"/>
+  <text x="870" y="136" text-anchor="middle" font-size="13" font-weight="700">M</text>
+  <text x="922" y="126" text-anchor="middle" class="pin">28步进</text>
+  <text x="922" y="142" text-anchor="middle" class="bsub">垂直按压</text>
+  <rect x="840" y="168" width="116" height="26" rx="2" fill="#FFFFFF" stroke="#475569" stroke-width="1.1"/>
+  <text x="898" y="185" text-anchor="middle" class="bsub">Z 轴机械限位开关</text>
+  <text x="686" y="235" text-anchor="middle" class="pinsm" fill="#4338CA">STEP</text>
+  <text x="732" y="235" text-anchor="middle" class="pinsm" fill="#4338CA">DIR</text>
+  <text x="778" y="235" text-anchor="middle" class="pinsm" fill="#4338CA">EN</text>
+  <text x="898" y="235" text-anchor="middle" class="pinsm" fill="#0F766E">Z_LIM</text>
+
+<line x1="700" y1="48" x2="700" y2="68" stroke="#991B1B" stroke-width="2.0"/>
+<circle cx="700" cy="48" r="3.6" fill="#991B1B"/>
+<circle cx="700" cy="68" r="3.2" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.4"/>
+<circle cx="686" cy="244" r="3.2" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+<circle cx="732" cy="244" r="3.2" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+<circle cx="778" cy="244" r="3.2" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+<circle cx="898" cy="244" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+
+  <rect x="1016" y="68" width="420" height="176" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <rect x="1016" y="68" width="420" height="22" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.1"/>
+  <text x="1226" y="83" text-anchor="middle" class="btitle">指尖恒温预热单元（动作②「停一下」热源）</text>
+  <!-- D4184 MOS -->
+  <rect x="1032" y="104" width="166" height="90" rx="2" fill="#F8FAFC" stroke="#475569" stroke-width="1.2"/>
+  <text x="1115" y="124" text-anchor="middle" class="pin">D4184 双 MOS 开关</text>
+  <text x="1115" y="142" text-anchor="middle" class="bsub">3.3 V 高电平 PWM 触发</text>
+  <text x="1115" y="158" text-anchor="middle" class="bsub">预热至 38–40°C 后</text>
+  <text x="1115" y="174" text-anchor="middle" class="bsub">瞬间断电测纯自然温降</text>
+  <!-- Heating resistor symbol -> PI film -->
+  <line x1="1198" y1="146" x2="1244" y2="146" stroke="#991B1B" stroke-width="2.0" marker-end="url(#arrRed)"/>
+  <text x="1221" y="138" text-anchor="middle" class="pinsm" fill="#991B1B">PWM</text>
+  <rect x="1248" y="104" width="172" height="90" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+  <!-- Zigzag / IEC Heater symbol -->
+  <rect x="1294" y="114" width="80" height="18" fill="#FEF2F2" stroke="#991B1B" stroke-width="1.3"/>
+  <line x1="1306" y1="114" x2="1306" y2="132" stroke="#991B1B" stroke-width="1"/>
+  <line x1="1320" y1="114" x2="1320" y2="132" stroke="#991B1B" stroke-width="1"/>
+  <line x1="1334" y1="114" x2="1334" y2="132" stroke="#991B1B" stroke-width="1"/>
+  <line x1="1348" y1="114" x2="1348" y2="132" stroke="#991B1B" stroke-width="1"/>
+  <line x1="1362" y1="114" x2="1362" y2="132" stroke="#991B1B" stroke-width="1"/>
+  <text x="1334" y="152" text-anchor="middle" class="pin">PI 柔性加热膜</text>
+  <text x="1334" y="168" text-anchor="middle" class="bsub">15×20 mm · 12 V / 0.8 W</text>
+  <text x="1334" y="184" text-anchor="middle" class="bsub">导热双面胶贴合指腹底层</text>
+  <text x="1115" y="235" text-anchor="middle" class="pinsm" fill="#991B1B">TRIG / PWM</text>
+
+<line x1="1110" y1="48" x2="1110" y2="68" stroke="#991B1B" stroke-width="2.0"/>
+<circle cx="1110" cy="68" r="3.2" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.4"/>
+<circle cx="1115" cy="244" r="3.2" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.4"/>
+
+  <!-- PC Host (Python Active Sensing & Decision Tree) -->
+  <rect x="38" y="348" width="194" height="140" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <rect x="38" y="348" width="194" height="22" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.1"/>
+  <text x="135" y="363" text-anchor="middle" class="btitle">上位机（Python 算法）</text>
+  <text x="135" y="392" text-anchor="middle" class="bsub">· USB 5 V 供电 + 本地 Web 控制台</text>
+  <text x="135" y="412" text-anchor="middle" class="bsub">· 一键归零 / 预热 38°C 自动连测</text>
+  <text x="135" y="432" text-anchor="middle" class="bsub">· 刚度 / 温降 / 振动特征 CSV 落盘</text>
+  <text x="135" y="452" text-anchor="middle" class="bsub">· 实时材质辨识与主动补滑控制</text>
+  <text x="135" y="476" text-anchor="middle" class="pinsm">UART / COM · 115200 bps</text>
+  <line x1="232" y1="418" x2="286" y2="418" stroke="#1F2937" stroke-width="2.0" marker-end="url(#arrDark)"/>
+  <text x="259" y="408" text-anchor="middle" class="pinsm">USB</text>
+
+  <!-- ESP32-S3-DevKitC-1 Master Controller -->
+  <rect x="286" y="338" width="884" height="158" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.8"/>
+  <rect x="286" y="338" width="884" height="24" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.1"/>
+  <text x="728" y="354" text-anchor="middle" class="btitle">ESP32-S3-DevKitC-1 (N16R8) 主控与高速同步采集节点（全系统共地 GND）</text>
+
+  <!-- MCU Core Summary Strip -->
+  <rect x="424" y="396" width="608" height="44" rx="2" fill="#F8FAFC" stroke="#64748B" stroke-width="1"/>
+  <text x="728" y="414" text-anchor="middle" class="pin">双核 240 MHz · 3.3 V 逻辑电平 · 避开 Strapping 引脚 (0/3/45/46)</text>
+  <text x="728" y="431" text-anchor="middle" class="bsub">Core 0：步进脉冲插补与 PID 控温  |  Core 1：HX711(80Hz) + NTC(200Hz) + ADXL345 SPI(3.2kHz) 同步采样</text>
+
+  <!-- Right Side: Fingertip Physical Layer Stack Diagram (x=1208..1436, y=338..496) -->
+  <rect x="1208" y="338" width="228" height="158" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.4"/>
+  <rect x="1208" y="338" width="228" height="22" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.1"/>
+  <text x="1322" y="353" text-anchor="middle" class="btitle">仿生指尖多层贴合剖面</text>
+  <rect x="1226" y="368" width="192" height="22" rx="1" fill="#E2E8F0" stroke="#475569"/>
+  <text x="1322" y="383" text-anchor="middle" class="pinsm">① 3D 打印悬臂 + ADXL345 前端/顶面</text>
+  <rect x="1226" y="393" width="192" height="22" rx="1" fill="#FFFBEB" stroke="#B45309"/>
+  <text x="1322" y="408" text-anchor="middle" class="pinsm" fill="#B45309">② 1mm 软硅胶垫 (缓冲 + 向上隔热)</text>
+  <rect x="1226" y="418" width="192" height="22" rx="1" fill="#FEF2F2" stroke="#991B1B"/>
+  <text x="1322" y="433" text-anchor="middle" class="pinsm" fill="#991B1B">③ 15×20mm PI 加热膜 + 导热胶</text>
+  <rect x="1226" y="443" width="192" height="22" rx="1" fill="#EFF6FF" stroke="#1D4ED8"/>
+  <text x="1322" y="458" text-anchor="middle" class="pinsm" fill="#1D4ED8">④ MF55 超薄 NTC (最外层直接触表)</text>
+  <text x="1322" y="484" text-anchor="middle" class="bsub">↓ 垂直接触下方 10 mm 标准试样</text>
+
+<circle cx="326" cy="338" r="3.2" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+<text x="326" y="376" text-anchor="middle" class="pin" fill="#4338CA">GPIO15</text>
+<text x="326" y="389" text-anchor="middle" class="pinsm">X_STEP</text>
+<line x1="326" y1="338" x2="326" y2="244" stroke="#4338CA" stroke-width="1.5"/>
+<circle cx="372" cy="338" r="3.2" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+<text x="372" y="376" text-anchor="middle" class="pin" fill="#4338CA">GPIO16</text>
+<text x="372" y="389" text-anchor="middle" class="pinsm">X_DIR</text>
+<line x1="372" y1="338" x2="372" y2="244" stroke="#4338CA" stroke-width="1.5"/>
+<circle cx="418" cy="338" r="3.2" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+<text x="418" y="376" text-anchor="middle" class="pin" fill="#4338CA">GPIO17</text>
+<text x="418" y="389" text-anchor="middle" class="pinsm">X_EN</text>
+<line x1="418" y1="338" x2="418" y2="244" stroke="#4338CA" stroke-width="1.5"/>
+<circle cx="538" cy="338" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<text x="538" y="376" text-anchor="middle" class="pin" fill="#0F766E">GPIO41</text>
+<text x="538" y="389" text-anchor="middle" class="pinsm">X_LIM</text>
+<line x1="538" y1="338" x2="538" y2="244" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="686" cy="338" r="3.2" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+<text x="686" y="376" text-anchor="middle" class="pin" fill="#4338CA">GPIO4</text>
+<text x="686" y="389" text-anchor="middle" class="pinsm">Z_STEP</text>
+<line x1="686" y1="338" x2="686" y2="244" stroke="#4338CA" stroke-width="1.5"/>
+<circle cx="732" cy="338" r="3.2" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+<text x="732" y="376" text-anchor="middle" class="pin" fill="#4338CA">GPIO5</text>
+<text x="732" y="389" text-anchor="middle" class="pinsm">Z_DIR</text>
+<line x1="732" y1="338" x2="732" y2="244" stroke="#4338CA" stroke-width="1.5"/>
+<circle cx="778" cy="338" r="3.2" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.4"/>
+<text x="778" y="376" text-anchor="middle" class="pin" fill="#4338CA">GPIO6</text>
+<text x="778" y="389" text-anchor="middle" class="pinsm">Z_EN</text>
+<line x1="778" y1="338" x2="778" y2="244" stroke="#4338CA" stroke-width="1.5"/>
+<circle cx="898" cy="338" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<text x="898" y="376" text-anchor="middle" class="pin" fill="#0F766E">GPIO42</text>
+<text x="898" y="389" text-anchor="middle" class="pinsm">Z_LIM</text>
+<line x1="898" y1="338" x2="898" y2="244" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="1115" cy="338" r="3.2" fill="#FFFFFF" stroke="#991B1B" stroke-width="1.4"/>
+<text x="1115" y="376" text-anchor="middle" class="pin" fill="#991B1B">GPIO40</text>
+<text x="1115" y="389" text-anchor="middle" class="pinsm">PWM</text>
+<line x1="1115" y1="338" x2="1115" y2="244" stroke="#991B1B" stroke-width="1.5"/>
+
+  <rect x="38" y="576" width="392" height="180" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <rect x="38" y="576" width="392" height="22" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.1"/>
+  <text x="234" y="591" text-anchor="middle" class="btitle">① 法向测力底座（动作①「按一下」刚度采集）</text>
+  <!-- Load cell & sample stack -->
+  <rect x="54" y="616" width="166" height="118" rx="2" fill="#F8FAFC" stroke="#475569" stroke-width="1.1"/>
+  <rect x="86" y="628" width="102" height="20" rx="1" fill="#E2E8F0" stroke="#1E293B"/>
+  <text x="137" y="642" text-anchor="middle" class="pinsm">10mm 标准试样</text>
+  <rect x="74" y="652" width="126" height="12" fill="#FFFFFF" stroke="#475569"/>
+  <text x="137" y="680" text-anchor="middle" class="pin">1 kg 称重传感器</text>
+  <text x="137" y="698" text-anchor="middle" class="bsub">亚克力双盘成品称架</text>
+  <text x="137" y="714" text-anchor="middle" class="bsub">铝/木/塑料/硅胶各3块</text>
+  <!-- HX711 -->
+  <line x1="220" y1="676" x2="254" y2="676" stroke="#1E293B" stroke-width="1.5" marker-end="url(#arrDark)"/>
+  <rect x="258" y="624" width="156" height="102" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+  <text x="336" y="646" text-anchor="middle" class="pin">HX711 (24-bit)</text>
+  <text x="336" y="666" text-anchor="middle" class="bsub">精度 ±1 g (约 0.01 N)</text>
+  <text x="336" y="684" text-anchor="middle" class="bsub">供电: 3.3 V / GND</text>
+  <text x="336" y="702" text-anchor="middle" class="pinsm">可选 10 Hz / 80 Hz</text>
+  <text x="322" y="612" text-anchor="middle" class="pinsm" fill="#1D4ED8">DT</text>
+  <text x="382" y="612" text-anchor="middle" class="pinsm" fill="#1D4ED8">SCK</text>
+
+<circle cx="322" cy="576" r="3.2" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+<circle cx="382" cy="576" r="3.2" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+
+  <rect x="474" y="576" width="454" height="180" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <rect x="474" y="576" width="454" height="22" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.1"/>
+  <text x="701" y="591" text-anchor="middle" class="btitle">② 双路超薄薄膜测温（动作②「停一下」瞬态温降 + 室温补偿）</text>
+  <!-- Voltage divider schematic #1 (Fingertip NTC) -->
+  <rect x="492" y="612" width="198" height="128" rx="2" fill="#F8FAFC" stroke="#475569" stroke-width="1.1"/>
+  <text x="591" y="629" text-anchor="middle" class="pin">指尖接触面测温回路</text>
+  <text x="526" y="648" text-anchor="middle" class="pinsm" fill="#B45309">3.3 V</text>
+  <line x1="526" y1="653" x2="526" y2="664" stroke="#B45309" stroke-width="1.4"/>
+  <rect x="516" y="664" width="20" height="22" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+  <text x="544" y="679" class="pinsm">10 kΩ (1%)</text>
+  <line x1="526" y1="686" x2="526" y2="700" stroke="#1E293B" stroke-width="1.4"/>
+  <circle cx="526" cy="693" r="2.8" fill="#B45309"/>
+  <line x1="526" y1="693" x2="646" y2="693" stroke="#B45309" stroke-width="1.4"/>
+  <text x="646" y="688" text-anchor="end" class="pinsm" fill="#B45309">→ ADC1 (GPIO1)</text>
+  <rect x="516" y="700" width="20" height="22" fill="#FFFBEB" stroke="#B45309" stroke-width="1.2"/>
+  <text x="544" y="715" class="pinsm">MF55 NTC (0.1mm)</text>
+  <line x1="526" y1="722" x2="526" y2="730" stroke="#1F2937" stroke-width="1.3"/>
+  <line x1="519" y1="730" x2="533" y2="730" stroke="#1F2937" stroke-width="1.4"/>
+  <text x="591" y="735" text-anchor="middle" class="pinsm">B=3950 · 测降温斜率</text>
+
+  <!-- Voltage divider schematic #2 (Ambient Reference NTC) -->
+  <rect x="712" y="612" width="198" height="128" rx="2" fill="#F8FAFC" stroke="#475569" stroke-width="1.1"/>
+  <text x="811" y="629" text-anchor="middle" class="pin">环境室温参考回路（选配）</text>
+  <text x="746" y="648" text-anchor="middle" class="pinsm" fill="#B45309">3.3 V</text>
+  <line x1="746" y1="653" x2="746" y2="664" stroke="#B45309" stroke-width="1.4"/>
+  <rect x="736" y="664" width="20" height="22" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+  <text x="764" y="679" class="pinsm">10 kΩ (1%)</text>
+  <line x1="746" y1="686" x2="746" y2="700" stroke="#1E293B" stroke-width="1.4"/>
+  <circle cx="746" cy="693" r="2.8" fill="#B45309"/>
+  <line x1="746" y1="693" x2="866" y2="693" stroke="#B45309" stroke-width="1.4"/>
+  <text x="866" y="688" text-anchor="end" class="pinsm" fill="#B45309">→ ADC1 (GPIO2)</text>
+  <rect x="736" y="700" width="20" height="22" fill="#FFFBEB" stroke="#B45309" stroke-width="1.2"/>
+  <text x="764" y="715" class="pinsm">MF55 NTC (室温)</text>
+  <line x1="746" y1="722" x2="746" y2="730" stroke="#1F2937" stroke-width="1.3"/>
+  <line x1="739" y1="730" x2="753" y2="730" stroke="#1F2937" stroke-width="1.4"/>
+  <text x="811" y="735" text-anchor="middle" class="pinsm">记录初温消除漂移</text>
+
+<circle cx="590" cy="576" r="3.2" fill="#FFFFFF" stroke="#B45309" stroke-width="1.4"/>
+<circle cx="790" cy="576" r="3.2" fill="#FFFFFF" stroke="#B45309" stroke-width="1.4"/>
+
+  <rect x="972" y="576" width="464" height="180" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <rect x="972" y="576" width="464" height="22" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.1"/>
+  <text x="1204" y="591" text-anchor="middle" class="btitle">③ 高速摩擦振动采集（动作③「滑一下」纹理频谱）</text>
+  <rect x="992" y="622" width="214" height="114" rx="2" fill="#F8FAFC" stroke="#475569" stroke-width="1.2"/>
+  <text x="1099" y="646" text-anchor="middle" class="pin">GY-291 ADXL345</text>
+  <text x="1099" y="666" text-anchor="middle" class="bsub">4 线高速 SPI 模式 (最高 3200 Hz)</text>
+  <text x="1099" y="684" text-anchor="middle" class="bsub">贴合指尖背面 (重仅 2.5 g)</text>
+  <text x="1099" y="702" text-anchor="middle" class="bsub">供电: 3.3 V / GND</text>
+  <text x="1099" y="720" text-anchor="middle" class="pinsm">提取 RMS 强度 + 多频段 FFT 能量</text>
+
+  <rect x="1224" y="622" width="196" height="114" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.1"/>
+  <text x="1322" y="644" text-anchor="middle" class="btitle" font-size="11">4 线 SPI 引脚对照</text>
+  <text x="1238" y="666" class="pinsm" fill="#0F766E">CS  ← GPIO10 (片选)</text>
+  <text x="1238" y="684" class="pinsm" fill="#0F766E">SDA ← GPIO11 (MOSI)</text>
+  <text x="1238" y="702" class="pinsm" fill="#0F766E">SCL ← GPIO12 (SCLK)</text>
+  <text x="1238" y="720" class="pinsm" fill="#0F766E">SDO → GPIO13 (MISO)</text>
+
+<circle cx="1006" cy="576" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<text x="1006" y="612" text-anchor="middle" class="pinsm" fill="#0F766E">CS</text>
+<circle cx="1052" cy="576" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<text x="1052" y="612" text-anchor="middle" class="pinsm" fill="#0F766E">MOSI</text>
+<circle cx="1098" cy="576" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<text x="1098" y="612" text-anchor="middle" class="pinsm" fill="#0F766E">SCLK</text>
+<circle cx="1144" cy="576" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<text x="1144" y="612" text-anchor="middle" class="pinsm" fill="#0F766E">MISO</text>
+<circle cx="322" cy="496" r="3.2" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+<text x="322" y="472" text-anchor="middle" class="pin" fill="#1D4ED8">GPIO8</text>
+<text x="322" y="485" text-anchor="middle" class="pinsm">HX_DT</text>
+<line x1="322" y1="496" x2="322" y2="576" stroke="#1D4ED8" stroke-width="1.5"/>
+<circle cx="382" cy="496" r="3.2" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4"/>
+<text x="382" y="472" text-anchor="middle" class="pin" fill="#1D4ED8">GPIO9</text>
+<text x="382" y="485" text-anchor="middle" class="pinsm">HX_SCK</text>
+<line x1="382" y1="496" x2="382" y2="576" stroke="#1D4ED8" stroke-width="1.5"/>
+<circle cx="590" cy="496" r="3.2" fill="#FFFFFF" stroke="#B45309" stroke-width="1.4"/>
+<text x="590" y="472" text-anchor="middle" class="pin" fill="#B45309">GPIO1</text>
+<text x="590" y="485" text-anchor="middle" class="pinsm">NTC_TIP</text>
+<line x1="590" y1="496" x2="590" y2="576" stroke="#B45309" stroke-width="1.5"/>
+<circle cx="790" cy="496" r="3.2" fill="#FFFFFF" stroke="#B45309" stroke-width="1.4"/>
+<text x="790" y="472" text-anchor="middle" class="pin" fill="#B45309">GPIO2</text>
+<text x="790" y="485" text-anchor="middle" class="pinsm">NTC_ENV</text>
+<line x1="790" y1="496" x2="790" y2="576" stroke="#B45309" stroke-width="1.5"/>
+<circle cx="1006" cy="496" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<text x="1006" y="472" text-anchor="middle" class="pin" fill="#0F766E">GPIO10</text>
+<text x="1006" y="485" text-anchor="middle" class="pinsm">SPI_CS</text>
+<line x1="1006" y1="496" x2="1006" y2="576" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="1052" cy="496" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<text x="1052" y="472" text-anchor="middle" class="pin" fill="#0F766E">GPIO11</text>
+<text x="1052" y="485" text-anchor="middle" class="pinsm">MOSI</text>
+<line x1="1052" y1="496" x2="1052" y2="576" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="1098" cy="496" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<text x="1098" y="472" text-anchor="middle" class="pin" fill="#0F766E">GPIO12</text>
+<text x="1098" y="485" text-anchor="middle" class="pinsm">SCLK</text>
+<line x1="1098" y1="496" x2="1098" y2="576" stroke="#0F766E" stroke-width="1.5"/>
+<circle cx="1144" cy="496" r="3.2" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.4"/>
+<text x="1144" y="472" text-anchor="middle" class="pin" fill="#0F766E">GPIO13</text>
+<text x="1144" y="485" text-anchor="middle" class="pinsm">MISO</text>
+<line x1="1144" y1="496" x2="1144" y2="576" stroke="#0F766E" stroke-width="1.5"/>
+
+  <rect x="20" y="808" width="1440" height="38" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+  <text x="36" y="831" class="btitle" font-size="11">图例 (Legend)：</text>
+
+  <line x1="146" y1="827" x2="170" y2="827" stroke="#991B1B" stroke-width="2.1"/>
+  <text x="176" y="831" class="bsub" fill="#1E293B">12 V 动力供电与加热 PWM</text>
+  <line x1="378" y1="827" x2="402" y2="827" stroke="#4338CA" stroke-width="1.7"/>
+  <text x="408" y="831" class="bsub" fill="#1E293B">步进电机 STEP / DIR / EN</text>
+  <line x1="602" y1="827" x2="626" y2="827" stroke="#1D4ED8" stroke-width="1.7"/>
+  <text x="632" y="831" class="bsub" fill="#1E293B">HX711 测力数字总线</text>
+  <line x1="802" y1="827" x2="826" y2="827" stroke="#B45309" stroke-width="1.7"/>
+  <text x="832" y="831" class="bsub" fill="#1E293B">3.3 V 薄膜 NTC 模拟分压</text>
+  <line x1="1024" y1="827" x2="1048" y2="827" stroke="#0F766E" stroke-width="1.7"/>
+  <text x="1054" y="831" class="bsub" fill="#1E293B">ADXL345 高速 SPI 与限位</text>
+  <line x1="1254" y1="827" x2="1278" y2="827" stroke="#1F2937" stroke-width="1.8"/>
+  <text x="1284" y="831" class="bsub" fill="#1E293B">USB 串口与公共参考地 GND</text>
+</svg>

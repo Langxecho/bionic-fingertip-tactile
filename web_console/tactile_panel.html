@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>项目 A · 多模态仿生指尖实验台 主动探测与实时控制台</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card2: #162033;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --blue: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 12px 16px 18px;
+  }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+  }
+  .title-wrap h1 { margin: 0; font-size: 18px; }
+  .title-wrap .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .conn-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: #0b1220; border: 1px solid var(--border);
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
+  .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+  select, input[type="number"], input[type="text"] {
+    background: #0b1220; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font-size: 13px;
+  }
+  button {
+    cursor: pointer; border: 1px solid var(--border); border-radius: 9px;
+    background: #273549; color: var(--text); padding: 7px 12px;
+    font-size: 13px; font-weight: 600; user-select: none;
+    transition: transform 0.06s ease, background 0.15s ease;
+  }
+  button:hover { background: #334663; border-color: #64748b; }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.48; cursor: not-allowed; }
+  button.primary { background: #0284c7; border-color: #38bdf8; }
+  button.primary:hover { background: #0369a1; }
+  button.warn { background: #b45309; border-color: #f59e0b; }
+  button.danger { background: #dc2626; border-color: #f87171; font-size: 14px; padding: 9px 15px; }
+  button.danger:hover { background: #b91c1c; }
+  button.ok-btn { background: #15803d; border-color: #4ade80; }
+  button.ok-btn:hover { background: #166534; }
+  button.hero-btn {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    border-color: #7dd3fc; font-size: 14px; padding: 10px 16px;
+  }
+  button.active-step { background: #0284c7; border-color: #7dd3fc; box-shadow: 0 0 0 2px rgba(56,189,248,0.28); }
+
+  .probe-banner {
+    background: linear-gradient(135deg, rgba(14,165,233,0.14), rgba(99,102,241,0.14));
+    border: 1px solid #38bdf8;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .probe-top {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .probe-result {
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1.6fr; gap: 10px; align-items: center;
+  }
+  @media (max-width: 980px) { .probe-result { grid-template-columns: 1fr 1fr; } }
+  .res-box {
+    background: rgba(11,18,32,0.82); border: 1px solid var(--border);
+    border-radius: 9px; padding: 8px 12px;
+  }
+  .res-box .k { font-size: 11px; color: var(--muted); }
+  .res-box .v { font-size: 18px; font-weight: 700; margin-top: 2px; }
+
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 12px; }
+  @media (max-width: 1080px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 13px 15px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .card h2 {
+    margin: 0; font-size: 14px; display: flex; align-items: center; justify-content: space-between;
+    color: #e2e8f0; border-bottom: 1px solid rgba(148,163,184,0.16); padding-bottom: 7px;
+  }
+  .badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: #0b1220; border: 1px solid var(--border); color: var(--muted);
+  }
+  .badge.ok { color: #86efac; border-color: #16a34a; background: rgba(22,163,74,0.15); }
+  .badge.hot { color: #fde68a; border-color: #f59e0b; background: rgba(245,158,11,0.18); }
+
+  .row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+  .dpad {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 54px 54px 54px;
+    gap: 7px; max-width: 320px; margin: 0 auto; width: 100%;
+  }
+  .dpad button { font-size: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .dpad button small { font-size: 11px; font-weight: 400; opacity: 0.85; }
+  .dpad .center-btn { background: #7f1d1d; border-color: #ef4444; font-size: 12px; }
+
+  .lim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lim-box {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 10px; border-radius: 9px; background: var(--card2);
+    border: 1px solid var(--border); font-size: 12px; font-weight: 600;
+  }
+  .lim-box.hit { background: rgba(239,68,68,0.22); border-color: var(--red); color: #fecaca; }
+  .lim-led { width: 11px; height: 11px; border-radius: 50%; background: #334155; border: 1px solid #64748b; }
+  .lim-box.hit .lim-led { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .metric-tile {
+    background: var(--card2); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px;
+  }
+  .metric-tile .lbl { font-size: 11px; color: var(--muted); }
+  .metric-tile .val { font-size: 21px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .metric-tile .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  canvas.spark {
+    width: 100%; height: 84px; background: #0b1220; border: 1px solid var(--border); border-radius: 8px; display: block;
+  }
+  .xyz-bars { display: flex; flex-direction: column; gap: 5px; }
+  .xyz-row { display: grid; grid-template-columns: 24px 1fr 64px; align-items: center; gap: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .bar-track { height: 9px; background: #0b1220; border-radius: 999px; position: relative; overflow: hidden; border: 1px solid #263449; }
+  .bar-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: #475569; }
+  .bar-fill { position: absolute; top: 0; bottom: 0; background: var(--blue); border-radius: 999px; }
+
+  .bottom-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; margin-top: 12px; }
+  @media (max-width: 980px) { .bottom-grid { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 5px 6px; border-bottom: 1px solid rgba(148,163,184,0.14); text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  .log-box {
+    background: #070d18; border: 1px solid #223047; border-radius: 8px; padding: 8px 10px;
+    font-family: Consolas, monospace; font-size: 11.5px; line-height: 1.4; color: #cbd5e1;
+    height: 150px; overflow-y: auto; white-space: pre-wrap;
+  }
+  .toast {
+    position: fixed; right: 16px; bottom: 16px; background: #0ea5e9; color: #fff;
+    padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="title-wrap">
+      <h1>🤖 项目 A · 多模态仿生指尖实验台 主动探测与调试控制台 V2</h1>
+      <div class="sub">高速平滑步进 (X 18mm/s · Z 14mm/s) · X右软限位 82mm · Z下压 800g 防撞保护 · 自动 CSV 存盘</div>
+    </div>
+    <div class="conn-bar">
+      <span class="pill"><span id="connDot" class="dot"></span><span id="connTxt">连接中...</span></span>
+      <select id="portSel"></select>
+      <button onclick="reconnectPort()">重连</button>
+      <button class="danger" onclick="sendCmd('CMD:STOP')">🛑 急停断电</button>
+    </div>
+  </div>
+
+  <!-- Hero Auto-Probe Panel -->
+  <div class="probe-banner">
+    <div class="probe-top">
+      <div class="row">
+        <strong>🧪 一键三模态主动触觉探测</strong>
+        <span class="badge ok" id="probeStageBadge">空闲</span>
+      </div>
+      <div class="row">
+        <span style="font-size:12px;color:var(--muted);">当前试样：</span>
+        <select id="sampleLabel">
+          <option value="铝块">铝块 (6061)</option>
+          <option value="实木块">实木块</option>
+          <option value="亚克力">亚克力硬塑料</option>
+          <option value="硅橡胶">硅橡胶块</option>
+          <option value="未知盲测">未知盲测</option>
+        </select>
+        <span style="font-size:12px;color:var(--muted);">压力</span>
+        <input id="probeG" type="number" value="250" min="80" max="550" step="10" style="width:62px;" />
+        <span style="font-size:12px;color:var(--muted);">g · 滑</span>
+        <input id="probeSlide" type="number" value="10" min="0" max="18" step="2" style="width:50px;" />
+        <span style="font-size:12px;color:var(--muted);">mm · 连测</span>
+        <input id="probeRepeat" type="number" value="5" min="1" max="30" step="1" style="width:52px;" title="自动连续测试次数" />
+        <span style="font-size:12px;color:var(--muted);">次 · 间隔</span>
+        <input id="probeInterval" type="number" value="3" min="1" max="30" step="1" style="width:48px;" title="每轮之间等待秒数" />
+        <span style="font-size:12px;color:var(--muted);">s</span>
+        <button id="btnAutoProbe" class="hero-btn" onclick="startProbe(true)">🔥 预热38°C自动连测</button>
+        <button id="btnQuickProbe" class="primary" onclick="startProbe(false)">⚡ 不预热连测</button>
+        <button id="btnStopProbe" class="warn" style="display:none;" onclick="stopProbe()">⏹️ 停止连测</button>
+      </div>
+    </div>
+    <div class="probe-result">
+      <div class="res-box">
+        <div class="k">实时材质识别结论</div>
+        <div class="v" id="resPred" style="color:#38bdf8;font-size:16px;">把指尖移到铝块上方后点击探测</div>
+      </div>
+      <div class="res-box">
+        <div class="k">2s 温降 ΔT (导热特征)</div>
+        <div class="v" id="resDT" style="color:#fb923c;">-- °C</div>
+      </div>
+      <div class="res-box">
+        <div class="k">等效刚度 K_eq (软硬)</div>
+        <div class="v" id="resKeq" style="color:#4ade80;">-- N/mm</div>
+      </div>
+      <div class="res-box">
+        <div class="k">短滑振动 RMS (纹理)</div>
+        <div class="v" id="resVib" style="color:#c084fc;">-- g</div>
+      </div>
+      <canvas id="probeThermChart" class="spark" style="height:56px;" width="280" height="56"></canvas>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 1. Motion & Limits -->
+    <div class="card">
+      <h2>
+        <span>🕹️ 双轴高速点动 & 归零</span>
+        <span class="badge" id="posBadge">X=0.00 / Z=0.00 mm</span>
+      </h2>
+      <div class="row">
+        <button class="ok-btn" onclick="sendCmd('CMD:HOME:ALL')">🏠 双轴归零 (先Z后X)</button>
+        <button onclick="sendCmd('CMD:HOME:Z')">Z 归顶</button>
+        <button onclick="sendCmd('CMD:HOME:X')">X 归左</button>
+      </div>
+      <div class="row">
+        <button class="warn" onclick="saveCenter()">📍 锁定当前 X 为秤台中心</button>
+        <button class="primary" id="btnGotoCenter" onclick="gotoCenter()">🎯 前往秤台中心</button>
+      </div>
+      <div class="row">
+        <span style="font-size:12px;color:var(--muted);">步长：</span>
+        <button class="step-btn" data-mm="2" onclick="setStep(2)">2mm</button>
+        <button class="step-btn" data-mm="5" onclick="setStep(5)">5mm</button>
+        <button class="step-btn active-step" data-mm="10" onclick="setStep(10)">10mm</button>
+        <button class="step-btn" data-mm="20" onclick="setStep(20)">20mm</button>
+      </div>
+      <div class="dpad">
+        <div></div>
+        <button class="primary" onclick="jog('Z', +1)">▲ Z 上移<small id="lblZUp">+10 mm</small></button>
+        <div></div>
+        <button class="primary" onclick="jog('X', -1)">◀ X 左移<small id="lblXLeft">-10 mm</small></button>
+        <button class="center-btn" onclick="sendCmd('CMD:MOTOR:OFF')">释放电机<small>手推</small></button>
+        <button class="primary" onclick="jog('X', +1)">▶ X 右移<small id="lblXRight">+10 mm</small></button>
+        <div></div>
+        <button class="primary" onclick="jog('Z', -1)">▼ Z 下压<small id="lblZDown">-10 mm</small></button>
+        <div></div>
+      </div>
+      <div class="lim-grid">
+        <div class="lim-box" id="limXBox"><span>X 左限位 (GPIO41)</span><span class="lim-led"></span></div>
+        <div class="lim-box" id="limZBox"><span>Z 顶限位 (GPIO42)</span><span class="lim-led"></span></div>
+      </div>
+    </div>
+
+    <!-- 2. Heater & Single NTC + Auto Ambient -->
+    <div class="card">
+      <h2>
+        <span>🌡️ 指尖温控 (D4184) & 单路 NTC</span>
+        <span class="badge" id="heatBadge">HEAT 0%</span>
+      </h2>
+      <div class="metric-grid">
+        <div class="metric-tile">
+          <div class="lbl">指尖实时温度 T_tip (GPIO1)</div>
+          <div class="val" id="tipVal" style="color:#fb923c;">-- °C</div>
+          <div class="sub" id="tipSub">状态正常</div>
+        </div>
+        <div class="metric-tile">
+          <div class="lbl">室温基准 T_env (自动锁定)</div>
+          <div class="val" id="envVal" style="color:#38bdf8;">-- °C</div>
+          <div class="sub"><button style="padding:2px 7px;font-size:11px;" onclick="lockAmbient()">以当前指尖刷新室温</button></div>
+        </div>
+      </div>
+      <canvas id="tempChart" class="spark" width="380" height="84"></canvas>
+      <div class="row">
+        <button class="ok-btn" id="preheatBtn" onclick="togglePreheat()">🔥 恒温预热至</button>
+        <input id="targetTemp" type="number" value="38" min="25" max="46" step="1" style="width:60px;" />
+        <span style="font-size:12px;color:var(--muted);">°C</span>
+        <button onclick="manualHeat(0)">关 0%</button>
+        <button class="warn" onclick="manualHeat(70)">70%</button>
+      </div>
+    </div>
+
+    <!-- 3. Force & Vibration -->
+    <div class="card">
+      <h2>
+        <span>⚖️ 测力 (HX711) & 振动 (ADXL345)</span>
+        <span class="badge ok" id="sensorBadge">检测中</span>
+      </h2>
+      <div class="metric-grid">
+        <div class="metric-tile">
+          <div class="lbl">法向接触力 Mass (≤800g保护)</div>
+          <div class="val" id="massVal" style="color:#4ade80;">0.0 g</div>
+          <div class="sub" id="fzSub">Fz = 0.000 N</div>
+        </div>
+        <div class="metric-tile">
+          <div class="lbl">ADXL345 合加速度 |g|</div>
+          <div class="val" id="gMagVal" style="color:#c084fc;">0.00 g</div>
+          <div class="sub" id="adxlSub">DEVID = --</div>
+        </div>
+      </div>
+      <div class="row">
+        <button class="primary" onclick="sendCmd('CMD:TARE')">⚖️ 去皮归零</button>
+        <input id="calGrams" type="number" value="43" min="5" max="1000" step="1" style="width:68px;" title="已知物重(g)" />
+        <button onclick="calibrateHx()">按克重校准</button>
+      </div>
+      <div class="xyz-bars">
+        <div class="xyz-row"><span>X</span><div class="bar-track"><div class="bar-mid"></div><div id="barX" class="bar-fill"></div></div><span id="txtX">+0.000g</span></div>
+        <div class="xyz-row"><span>Y</span><div class="bar-track"><div class="bar-mid"></div><div id="barY" class="bar-fill" style="background:#a78bfa;"></div></div><span id="txtY">+0.000g</span></div>
+        <div class="xyz-row"><span>Z</span><div class="bar-track"><div class="bar-mid"></div><div id="barZ" class="bar-fill" style="background:#34d399;"></div></div><span id="txtZ">+0.000g</span></div>
+      </div>
+      <div class="row">
+        <button class="primary" onclick="sendCmd('CMD:ADXL:BURST:500')">📈 500ms 高速测振</button>
+        <span id="burstTxt" style="font-size:11.5px;color:var(--muted);">点击测空载基线 RMS</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-grid">
+    <div class="card">
+      <h2><span>📋 历史探测记录（自动保存至 probe_records.csv）</span><span class="badge" id="recCount">0 条</span></h2>
+      <div style="overflow-x:auto;max-height:158px;overflow-y:auto;">
+        <table>
+          <thead><tr><th>时间</th><th>试样</th><th>初温→2s</th><th>ΔT2s</th><th>K_eq</th><th>vibRMS</th><th>识别结论</th></tr></thead>
+          <tbody id="recBody"><tr><td colspan="7" style="color:var(--muted);">暂无探测记录</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>
+        <span>📟 串口实时日志</span>
+        <div class="row">
+          <input id="customCmd" type="text" placeholder="输入指令如 CMD:HELP" style="width:165px;padding:4px 8px;font-size:12px;" onkeydown="if(event.key==='Enter') sendCustom()" />
+          <button style="padding:4px 10px;font-size:12px;" onclick="sendCustom()">发送</button>
+        </div>
+      </h2>
+      <div id="logBox" class="log-box">等待串口数据...</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">已发送</div>
+
+<script>
+let stepMm = 10;
+let preheatActive = false;
+let portsInitialized = false;
+let jogBusyUntil = 0;
+
+function toast(msg, isErr=false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = isErr ? '#dc2626' : '#0284c7';
+  el.classList.add('show');
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function setStep(mm) {
+  stepMm = mm;
+  document.querySelectorAll('.step-btn').forEach(b => b.classList.toggle('active-step', Number(b.dataset.mm) === mm));
+  const fmt = v => (v > 0 ? '+' : '') + v + ' mm';
+  document.getElementById('lblZUp').textContent = fmt(stepMm);
+  document.getElementById('lblZDown').textContent = fmt(-stepMm);
+  document.getElementById('lblXLeft').textContent = fmt(-stepMm);
+  document.getElementById('lblXRight').textContent = fmt(stepMm);
+}
+
+async function postJson(url, body) {
+  try {
+    const r = await fetch(url, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok || !d.ok) { toast(d.error || '操作失败', true); return false; }
+    return true;
+  } catch (e) { toast('后端未响应: ' + e, true); return false; }
+}
+
+async function sendCmd(cmd) {
+  if (await postJson('/api/cmd', {cmd})) toast('已发送: ' + cmd);
+}
+
+function jog(axis, sign) {
+  const now = Date.now();
+  if (now < jogBusyUntil) { toast('上一步仍在运动中...', true); return; }
+  const speed = axis === 'X' ? 14 : 12;
+  jogBusyUntil = now + Math.max(250, Math.round((stepMm / speed) * 1000) + 150);
+  sendCmd(`CMD:MOVE:${axis}:${stepMm * sign}`);
+}
+
+async function saveCenter() {
+  try {
+    const r = await fetch('/api/save_center', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}' });
+    const d = await r.json();
+    if (d.ok) toast(`已永久记录秤台中心 X=${d.scale_center_x} mm`);
+  } catch (e) { toast('保存失败', true); }
+}
+
+async function gotoCenter() {
+  if (await postJson('/api/goto_center', {})) toast('正在自动前往秤台中心...');
+}
+
+async function manualHeat(pct) {
+  if (preheatActive) await postJson('/api/preheat', {active: false, target_c: Number(document.getElementById('targetTemp').value || 38)});
+  await sendCmd(`CMD:HEAT:${pct}`);
+}
+
+async function togglePreheat() {
+  const target = Number(document.getElementById('targetTemp').value || 38);
+  if (await postJson('/api/preheat', {active: !preheatActive, target_c: target}))
+    toast(!preheatActive ? `恒温预热至 ${target}°C` : '已停止预热');
+}
+
+async function lockAmbient() {
+  if (await postJson('/api/lock_ambient', {})) toast('已锁定当前室温基准');
+}
+
+async function startProbe(doPreheat) {
+  const rep = Math.max(1, Number(document.getElementById('probeRepeat').value || 1));
+  const body = {
+    label: document.getElementById('sampleLabel').value,
+    do_preheat: doPreheat,
+    target_c: Number(document.getElementById('targetTemp').value || 38),
+    target_g: Number(document.getElementById('probeG').value || 250),
+    hold_ms: 2000,
+    slide_mm: Number(document.getElementById('probeSlide').value || 10),
+    repeat_count: rep,
+    interval_s: Number(document.getElementById('probeInterval').value || 3),
+  };
+  if (await postJson('/api/probe', body)) toast(`开始自动连续探测（共 ${rep} 次）！`);
+}
+
+async function stopProbe() {
+  if (await postJson('/api/stop_probe', {})) toast('已发送停止连测指令');
+}
+
+function calibrateHx() { sendCmd(`CMD:CAL:${Number(document.getElementById('calGrams').value || 43)}`); }
+function sendCustom() {
+  const inp = document.getElementById('customCmd');
+  if (inp.value.trim()) { sendCmd(inp.value.trim()); inp.value = ''; }
+}
+async function reconnectPort() {
+  if (await postJson('/api/reconnect', {port: document.getElementById('portSel').value})) toast('已重连串口');
+}
+
+function setBar(id, txtId, val) {
+  const clamped = Math.max(-2, Math.min(2, val));
+  const pct = Math.abs(clamped) / 2 * 50;
+  const el = document.getElementById(id);
+  el.style.left = (clamped >= 0 ? 50 : 50 - pct) + '%';
+  el.style.width = pct + '%';
+  document.getElementById(txtId).textContent = (val >= 0 ? '+' : '') + val.toFixed(3) + 'g';
+}
+
+function drawSpark(canvasId, seriesList, emptyText) {
+  const c = document.getElementById(canvasId);
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  const all = [];
+  seriesList.forEach(s => s.pts.forEach(v => { if (v !== null && v !== undefined && !isNaN(v)) all.push(v); }));
+  if (all.length < 2) {
+    ctx.fillStyle = '#64748b'; ctx.font = '11px sans-serif';
+    ctx.fillText(emptyText, 10, H/2 + 4);
+    return;
+  }
+  let mn = Math.min(...all) - 1.5, mx = Math.max(...all) + 1.5;
+  if (mx - mn < 4) { const mid = (mx+mn)/2; mn = mid - 2; mx = mid + 2; }
+  seriesList.forEach(s => {
+    ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.beginPath();
+    let started = false;
+    s.pts.forEach((v, i) => {
+      if (v === null || v === undefined || isNaN(v)) { started = false; return; }
+      const x = (i / Math.max(1, s.pts.length - 1)) * (W - 40) + 6;
+      const y = H - 8 - ((v - mn) / (mx - mn)) * (H - 16);
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  });
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace';
+  ctx.fillText(mx.toFixed(1) + '°', W - 34, 12);
+  ctx.fillText(mn.toFixed(1) + '°', W - 34, H - 4);
+}
+
+async function poll() {
+  try {
+    const r = await fetch('/api/state');
+    const d = await r.json();
+    const s = d.state;
+
+    document.getElementById('connDot').classList.toggle('ok', d.connected);
+    document.getElementById('connTxt').textContent = d.connected ? `${d.port} 在线` : `${d.port} 断开`;
+    const sel = document.getElementById('portSel');
+    if (!portsInitialized && d.ports && d.ports.length) {
+      sel.innerHTML = d.ports.map(p => `<option value="${p.device}" ${p.device === d.port ? 'selected' : ''}>${p.device}</option>`).join('');
+      portsInitialized = true;
+    }
+
+    document.getElementById('posBadge').textContent = `X=${s.pos_x.toFixed(2)} / Z=${s.pos_z.toFixed(2)} mm`;
+    const gc = document.getElementById('btnGotoCenter');
+    gc.textContent = d.scale_center_x !== null ? `🎯 前往秤台中心 (${d.scale_center_x})` : '🎯 前往秤台中心 (未设)';
+    document.getElementById('limXBox').classList.toggle('hit', s.lim_x === 1);
+    document.getElementById('limZBox').classList.toggle('hit', s.lim_z === 1);
+
+    // Probe status & latest result
+    document.getElementById('probeStageBadge').textContent = d.probe_stage || '空闲';
+    document.getElementById('btnAutoProbe').disabled = d.probe_busy;
+    document.getElementById('btnQuickProbe').disabled = d.probe_busy;
+    document.getElementById('btnStopProbe').style.display = d.probe_busy ? 'inline-block' : 'none';
+    if (d.last_probe) {
+      const p = d.last_probe;
+      document.getElementById('resPred').textContent = `${p.pred} (${p.conf.toFixed(0)}%)`;
+      document.getElementById('resDT').textContent = `${p.dT2s.toFixed(2)} °C (${p.T0.toFixed(1)}→${p.T2s.toFixed(1)})`;
+      document.getElementById('resKeq').textContent = `${p.Keq.toFixed(2)} N/mm`;
+      document.getElementById('resVib').textContent = `${p.vibRMS.toFixed(4)} g`;
+    }
+    drawSpark('probeThermChart', [{pts: (d.probe_therm_pts || []).map(p => p.tip), color: '#fb923c'}], '2秒接触温降曲线');
+
+    // Temps & Heater
+    preheatActive = d.preheat_active;
+    const pBtn = document.getElementById('preheatBtn');
+    pBtn.textContent = preheatActive ? '⏹️ 停预热' : '🔥 恒温预热至';
+    pBtn.className = preheatActive ? 'warn' : 'ok-btn';
+    const hb = document.getElementById('heatBadge');
+    hb.textContent = `HEAT ${s.heat_pct}%`;
+    hb.className = 'badge ' + (s.heat_pct > 0 ? 'hot' : 'ok');
+
+    document.getElementById('tipVal').textContent = s.t_tip.valid ? s.t_tip.temp_c.toFixed(2) + ' °C' : s.t_tip.raw;
+    document.getElementById('envVal').textContent = d.ambient_c !== null ? d.ambient_c.toFixed(2) + ' °C' : '-- °C';
+    drawSpark('tempChart', [
+      {pts: (d.history || []).map(p => p.env), color: '#38bdf8'},
+      {pts: (d.history || []).map(p => p.tip), color: '#fb923c'}
+    ], '实时温度曲线');
+
+    // Force & ADXL
+    const sb = document.getElementById('sensorBadge');
+    sb.textContent = `HX711:${s.hx_ok ? 'OK' : 'NC'} · ADXL:${s.adxl_ok ? 'OK' : 'NC'}`;
+    document.getElementById('massVal').textContent = s.mass_g.toFixed(1) + ' g';
+    document.getElementById('fzSub').textContent = `Fz = ${s.fz_n.toFixed(3)} N | raw=${s.hx_raw}`;
+    document.getElementById('gMagVal').textContent = Math.sqrt(s.ax*s.ax + s.ay*s.ay + s.az*s.az).toFixed(2) + ' g';
+    document.getElementById('adxlSub').textContent = `DEVID=${s.adxl_id} (3200Hz)`;
+    setBar('barX', 'txtX', s.ax); setBar('barY', 'txtY', s.ay); setBar('barZ', 'txtZ', s.az);
+    if (s.burst) document.getElementById('burstTxt').textContent = `[${s.burst.ts}] ${s.burst.hz}Hz RMS=${s.burst.rms_g.toFixed(4)}g`;
+
+    // Table
+    const recs = d.probe_records || [];
+    document.getElementById('recCount').textContent = `${recs.length} 条`;
+    document.getElementById('recBody').innerHTML = recs.length
+      ? recs.map(x => `<tr><td>${x.ts}</td><td>${x.label}</td><td>${x.T0.toFixed(1)}→${x.T2s.toFixed(1)}</td><td style="color:#fb923c;font-weight:700;">${x.dT2s.toFixed(2)}°C</td><td style="color:#4ade80;">${x.Keq.toFixed(2)}</td><td style="color:#c084fc;">${x.vibRMS.toFixed(4)}</td><td>${x.pred}</td></tr>`).join('')
+      : '<tr><td colspan="7" style="color:var(--muted);">把指尖对准铝块上方，点击上方「预热38°C并自动探测」开始第一条记录</td></tr>';
+
+    const lb = document.getElementById('logBox');
+    const atBottom = lb.scrollHeight - lb.scrollTop - lb.clientHeight < 28;
+    lb.textContent = (d.logs || []).join('\n') || '等待串口数据...';
+    if (atBottom) lb.scrollTop = lb.scrollHeight;
+  } catch (e) {}
+}
+
+setStep(10);
+poll();
+setInterval(poll, 350);
+</script>
+</body>
+</html>

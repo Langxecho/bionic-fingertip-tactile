@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>项目 A · 多模态仿生指尖实验台 3D 成品装配模型</title>
+<style>
+  :root {
+    --bg: #e7edf4;
+    --panel: rgba(255, 255, 255, 0.86);
+    --border: rgba(15, 23, 42, 0.12);
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #2563eb;
+    --accent-soft: rgba(37, 99, 235, 0.12);
+    --danger: #dc2626;
+    --amber: #d97706;
+    --emerald: #059669;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+    background: radial-gradient(circle at 48% 38%, #f8fafc 0%, #e4ebf3 65%, #d6e0ec 100%);
+    color: var(--text);
+    user-select: none;
+  }
+  #canvas-wrap { position: fixed; inset: 0; }
+  canvas { display: block; outline: none; }
+
+  /* Floating HTML Callout Labels */
+  #labels-layer {
+    position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 4;
+  }
+  .label-pin {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    pointer-events: auto;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: opacity 0.2s ease, transform 0.15s ease;
+  }
+  .label-pin:hover { z-index: 30; transform: translate(-50%, -104%) scale(1.04); }
+  .label-tag {
+    background: rgba(15, 23, 42, 0.86);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex; align-items: center; gap: 5px;
+    backdrop-filter: blur(6px);
+  }
+  .label-dot {
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+  }
+  .label-stem {
+    width: 1.5px; height: 14px; background: rgba(15, 23, 42, 0.52);
+  }
+  .label-pin.is-dimmed { opacity: 0.18; }
+  .label-pin.is-active .label-tag {
+    background: #2563eb; border-color: #93c5fd;
+  }
+
+  /* Header Card */
+  .hud-header {
+    position: fixed; top: 16px; left: 16px; z-index: 10;
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+    max-width: 340px;
+  }
+  .hud-header h1 {
+    font-size: 15px; font-weight: 700; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .badge {
+    font-size: 10px; font-weight: 700;
+    background: var(--accent-soft); color: var(--accent);
+    padding: 2px 7px; border-radius: 999px;
+  }
+  .hud-header p {
+    margin-top: 4px; font-size: 11.5px; color: var(--muted); line-height: 1.45;
+  }
+  .legend-row {
+    display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px;
+    font-size: 10.5px; color: #334155;
+  }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+  .swatch { width: 10px; height: 4px; border-radius: 2px; }
+
+  /* Right Inspector Panel */
+  .hud-right {
+    position: fixed; top: 14px; right: 14px; z-index: 10;
+    width: 244px;
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .panel-head {
+    padding: 10px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px; font-weight: 700;
+    cursor: pointer;
+  }
+  .panel-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; }
+  .panel-body.collapsed { display: none; }
+  .ctrl-group label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; font-weight: 600; color: #334155; margin-bottom: 6px;
+  }
+  .ctrl-group label span.val { color: var(--accent); font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--accent); cursor: pointer;
+  }
+  .seg-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;
+  }
+  .seg-btn {
+    font-size: 11px; padding: 5px 7px; border-radius: 7px;
+    border: 1px solid var(--border); background: #fff; color: #334155;
+    cursor: pointer; font-weight: 600; transition: all 0.14s ease;
+    text-align: center;
+  }
+  .seg-btn:hover { border-color: #94a3b8; background: #f8fafc; }
+  .seg-btn.active {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+  }
+  .seg-btn.danger.active { background: var(--danger); border-color: var(--danger); }
+  .seg-btn.amber.active { background: var(--amber); border-color: var(--amber); }
+  .seg-btn.emerald.active { background: var(--emerald); border-color: var(--emerald); }
+
+  .toggle-row { display: flex; gap: 6px; }
+  .toggle-row .seg-btn { flex: 1; font-size: 11px; }
+
+  /* Telemetry Mini Box */
+  .telemetry {
+    background: #0f172a; color: #e2e8f0; border-radius: 10px;
+    padding: 9px 10px; font-size: 11px;
+  }
+  .tele-status {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; font-weight: 700; font-size: 11px;
+  }
+  .tele-pill {
+    font-size: 10px; padding: 1px 6px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.2); color: #7dd3fc;
+  }
+  .tele-pill.hot { background: rgba(245, 158, 11, 0.28); color: #fcd34d; }
+  .tele-pill.ok { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
+  .tele-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+    margin-bottom: 6px; text-align: center;
+  }
+  .tele-cell {
+    background: rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 4px 2px;
+  }
+  .tele-cell .k { font-size: 9.5px; color: #94a3b8; }
+  .tele-cell .v { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 1px; }
+  .tele-decision {
+    font-size: 10.5px; color: #cbd5e1; line-height: 1.4;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    padding-top: 5px;
+  }
+  #sparkCanvas {
+    width: 100%; height: 50px; display: block;
+    background: rgba(255, 255, 255, 0.03); border-radius: 5px; margin-bottom: 5px;
+  }
+
+  /* Bottom Bar */
+  .hud-bottom {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 10;
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 8px 12px;
+    box-shadow: var(--shadow);
+    display: flex; align-items: center; gap: 10px; flex-wrap: nowrap;
+    max-width: calc(100vw - 32px);
+    overflow-x: auto;
+  }
+  .divider { width: 1px; height: 24px; background: var(--border); flex-shrink: 0; }
+  .play-btn {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff; border: none; border-radius: 9px;
+    padding: 7px 14px; font-size: 12px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.30);
+    transition: transform 0.12s ease;
+  }
+  .play-btn:hover { transform: translateY(-1px); }
+  .play-btn.running { background: linear-gradient(135deg, #dc2626, #b91c1c); box-shadow: 0 4px 12px rgba(220, 38, 38, 0.28); }
+  .chip-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .chip-label { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-right: 2px; white-space: nowrap; }
+  .chip {
+    font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 8px;
+    border: 1px solid transparent; background: rgba(15, 23, 42, 0.05); color: #334155;
+    cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
+  }
+  .chip:hover { background: rgba(15, 23, 42, 0.10); }
+  .chip.active { background: #0f172a; color: #fff; }
+
+  /* Selected Part Info Card (Bottom-Left) */
+  .part-card {
+    position: fixed; bottom: 76px; left: 16px; z-index: 12;
+    width: 280px;
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+    box-shadow: var(--shadow);
+    display: none;
+  }
+  .part-card.show { display: block; animation: popIn 0.18s ease; }
+  @keyframes popIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .part-card-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 5px;
+  }
+  .part-card-head h3 { font-size: 13px; font-weight: 700; color: var(--text); }
+  .close-x {
+    border: none; background: transparent; cursor: pointer;
+    color: var(--muted); font-size: 15px; line-height: 1; padding: 0 3px;
+  }
+  .part-card .meta {
+    font-size: 11px; color: var(--accent); font-weight: 600; margin-bottom: 5px;
+  }
+  .part-card p { font-size: 11.5px; color: #334155; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+<div id="labels-layer"></div>
+
+<!-- Top-Left Title Card -->
+<div class="hud-header">
+  <h1>多模态仿生指尖实验台 <span class="badge">3D 成品预览</span></h1>
+  <p>项目 A（Tactile-ProjA-01）按 1:1 物理尺寸比例建模，亚克力参考底板 <b>360 × 280 mm</b>。左键拖拽旋转 · 滚轮缩放 · 右键平移 · 点击标签查看接线。</p>
+  <div class="legend-row">
+    <div class="legend-item"><span class="swatch" style="background:#dc2626"></span>12V 动力/加热</div>
+    <div class="legend-item"><span class="swatch" style="background:#2563eb"></span>3.3V 信号/SPI</div>
+    <div class="legend-item"><span class="swatch" style="background:#d97706"></span>随动指尖线束</div>
+    <div class="legend-item"><span class="swatch" style="background:#1e293b"></span>公共 GND</div>
+  </div>
+</div>
+
+<!-- Top-Right Control & Telemetry Panel -->
+<div class="hud-right">
+  <div class="panel-head" id="inspector-toggle">
+    <span>装配视图与仿真控制</span>
+    <span id="collapse-icon">−</span>
+  </div>
+  <div class="panel-body" id="inspector-body">
+    <div class="ctrl-group">
+      <label>指尖多层爆炸图 <span class="val" id="explode-val">0%</span></label>
+      <input type="range" id="explode-slider" min="0" max="100" value="0" />
+    </div>
+
+    <div class="ctrl-group">
+      <label>高亮电路回路</label>
+      <div class="seg-grid">
+        <button class="seg-btn active" data-circuit="all">全部显示</button>
+        <button class="seg-btn emerald" data-circuit="sig33">3.3V 弱电传感</button>
+        <button class="seg-btn danger" data-circuit="pwr12">12V 动力加热</button>
+        <button class="seg-btn amber" data-circuit="umbilical">随动指尖线束</button>
+      </div>
+    </div>
+
+    <div class="ctrl-group">
+      <label>辅助显示</label>
+      <div class="toggle-row">
+        <button class="seg-btn active" id="btn-labels">部件标注</button>
+        <button class="seg-btn active" id="btn-ruler">底板尺寸</button>
+        <button class="seg-btn active" id="btn-wires">导线</button>
+      </div>
+    </div>
+
+    <div class="telemetry">
+      <div class="tele-status">
+        <span id="phase-text">待机就绪</span>
+        <span class="tele-pill" id="phase-pill">IDLE</span>
+      </div>
+      <div class="tele-grid">
+        <div class="tele-cell"><div class="k">法向力 Fz</div><div class="v" id="val-force">0.00 N</div></div>
+        <div class="tele-cell"><div class="k">指尖温度</div><div class="v" id="val-temp">25.0°C</div></div>
+        <div class="tele-cell"><div class="k">振动 RMS</div><div class="v" id="val-vib">0.01 g</div></div>
+      </div>
+      <canvas id="sparkCanvas" width="240" height="50"></canvas>
+      <div class="tele-decision" id="decision-text">点击下方「演示采集动作」，观察「预热 → 按压测刚度 → 停 2s 测温降 → 按需短滑 20mm」完整流程。</div>
+    </div>
+  </div>
+</div>
+
+<!-- Selected Part Info Card -->
+<div class="part-card" id="part-card">
+  <div class="part-card-head">
+    <h3 id="pc-title">部件名称</h3>
+    <button class="close-x" id="pc-close">×</button>
+  </div>
+  <div class="meta" id="pc-meta">接口 / 规格</div>
+  <p id="pc-desc">说明</p>
+</div>
+
+<!-- Bottom Action Bar -->
+<div class="hud-bottom">
+  <button class="play-btn" id="btn-play">▶ 演示采集动作</button>
+  <div class="divider"></div>
+  <div class="chip-group">
+    <span class="chip-label">试样:</span>
+    <button class="chip active" data-mat="aluminum">6061 铝块</button>
+    <button class="chip" data-mat="wood">实木</button>
+    <button class="chip" data-mat="acrylic">亚克力</button>
+    <button class="chip" data-mat="silicone">硅橡胶</button>
+  </div>
+  <div class="divider"></div>
+  <div class="chip-group">
+    <span class="chip-label">视角:</span>
+    <button class="chip active" data-cam="iso">全景</button>
+    <button class="chip" data-cam="front">正面</button>
+    <button class="chip" data-cam="tip">指尖特写</button>
+    <button class="chip" data-cam="top">俯视布局</button>
+    <button class="chip" data-cam="back">背面走线</button>
+  </div>
+</div>
+
+<script src="./lib/three.min.js"></script>
+<script src="./lib/OrbitControls.js"></script>
+<script>
+(function () {
+  // -------------------------------------------------------------------------
+  // 1. Scale: 1 unit = 10 mm (1 cm). Y=0 is TOP surface of acrylic base plate.
+  // -------------------------------------------------------------------------
+  const MAT_PROFILES = {
+    aluminum: {
+      name: '6061 铝块', size: [4.0, 1.0, 4.0], color: 0xbec7d1, metal: 0.85, rough: 0.28, opacity: 1,
+      stiffness: 185, tempDrop: 10.6, vibRms: 0.14, needsSlide: false, conf1: 96.4, conf2: 99.1,
+      note: '导热极快（2s 温降约 10.6°C）+ 高刚度 → 初判高置信度直接输出，省去短滑动作。'
+    },
+    wood: {
+      name: '实木方块', size: [5.0, 1.0, 5.0], color: 0xba8b5c, metal: 0.02, rough: 0.82, opacity: 1,
+      stiffness: 62, tempDrop: 2.3, vibRms: 0.42, needsSlide: true, conf1: 63.2, conf2: 95.8,
+      note: '导热慢且与亚克力接近 → 初判置信度不足（63%），自动触发 X 轴短滑 20mm 识别木纹粗糙度！'
+    },
+    acrylic: {
+      name: '亚克力硬塑料', size: [5.0, 1.0, 5.0], color: 0x7dd3fc, metal: 0.05, rough: 0.08, opacity: 0.62,
+      stiffness: 88, tempDrop: 2.9, vibRms: 0.09, needsSlide: true, conf1: 66.5, conf2: 96.2,
+      note: '导热慢、与实木容易混淆 → 自动触发短滑 20mm；光滑表面振动能量极低（0.09 g），立刻区分！'
+    },
+    silicone: {
+      name: '硅橡胶块', size: [5.0, 1.0, 5.0], color: 0xe2e8f0, metal: 0.0, rough: 0.68, opacity: 0.78,
+      stiffness: 9.2, tempDrop: 1.7, vibRms: 0.25, needsSlide: false, conf1: 97.8, conf2: 99.0,
+      note: '等效刚度极低（软弹明显下陷）→ 仅靠「按一下」即可高置信度（97.8%）直接判定，免滑。'
+    }
+  };
+
+  // -------------------------------------------------------------------------
+  // 2. Scene, Renderer, Lights, Workbench
+  // -------------------------------------------------------------------------
+  const wrap = document.getElementById('canvas-wrap');
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xe4ebf3, 68, 150);
+
+  const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.2, 260);
+  camera.position.set(24, 29, 48);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+  wrap.appendChild(renderer.domElement);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.set(3.2, 6.8, -1.2);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.minDistance = 8;
+  controls.maxDistance = 85;
+  controls.maxPolarAngle = Math.PI * 0.495;
+  controls.update();
+
+  // Studio Three-Point + Hemisphere Lighting
+  scene.add(new THREE.HemisphereLight(0xf8fbff, 0xcbd5e1, 0.85));
+
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+  keyLight.position.set(22, 38, 24);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.camera.near = 5;
+  keyLight.shadow.camera.far = 95;
+  const d = 26;
+  keyLight.shadow.camera.left = -d;
+  keyLight.shadow.camera.right = d;
+  keyLight.shadow.camera.top = d;
+  keyLight.shadow.camera.bottom = -d;
+  keyLight.shadow.bias = -0.0005;
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight(0xcfe2ff, 0.45);
+  fillLight.position.set(-28, 18, 14);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight(0xfff4e0, 0.42);
+  rimLight.position.set(-10, 22, -26);
+  scene.add(rimLight);
+
+  // Workbench Desk Surface
+  const desk = new THREE.Mesh(
+    new THREE.PlaneGeometry(180, 180),
+    new THREE.MeshStandardMaterial({ color: 0xdce3ec, roughness: 0.92, metalness: 0.0 })
+  );
+  desk.rotation.x = -Math.PI / 2;
+  desk.position.y = -0.82;
+  desk.receiveShadow = true;
+  scene.add(desk);
+
+  // Soft grid on desk
+  const deskGrid = new THREE.GridHelper(120, 60, 0xc0ccd9, 0xd0d9e4);
+  deskGrid.position.y = -0.81;
+  scene.add(deskGrid);
+
+  // -------------------------------------------------------------------------
+  // 3. Procedural Canvas Textures
+  // -------------------------------------------------------------------------
+  function makeBreadboardTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1024; c.height = 680;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    // Split seam between two joined 830-hole breadboards
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(0, c.height / 2 - 2, c.width, 4);
+
+    // Draw each half breadboard
+    [0, c.height / 2 + 2].forEach((oy) => {
+      const h = c.height / 2 - 2;
+      // Red & blue rail stripes
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(42, oy + 14, c.width - 84, 4);
+      ctx.fillRect(42, oy + h - 50, c.width - 84, 4);
+      ctx.fillStyle = '#2563eb';
+      ctx.fillRect(42, oy + 46, c.width - 84, 4);
+      ctx.fillRect(42, oy + h - 18, c.width - 84, 4);
+
+      // Center trough
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(28, oy + h / 2 - 9, c.width - 56, 18);
+
+      // Hole grid
+      ctx.fillStyle = '#334155';
+      for (let col = 0; col < 56; col++) {
+        const x = 52 + col * 16.5;
+        // Top rails
+        ctx.fillRect(x, oy + 22, 5, 5);
+        ctx.fillRect(x, oy + 36, 5, 5);
+        // Upper 5 rows
+        for (let r = 0; r < 5; r++) ctx.fillRect(x, oy + 64 + r * 16, 5, 5);
+        // Lower 5 rows
+        for (let r = 0; r < 5; r++) ctx.fillRect(x, oy + h / 2 + 18 + r * 16, 5, 5);
+        // Bottom rails
+        ctx.fillRect(x, oy + h - 42, 5, 5);
+        ctx.fillRect(x, oy + h - 28, 5, 5);
+      }
+    });
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function makeEspTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 220;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#18181b';
+    ctx.fillRect(0, 0, 512, 220);
+    // Gold edge pin pads
+    ctx.fillStyle = '#eab308';
+    for (let i = 0; i < 22; i++) {
+      ctx.beginPath(); ctx.arc(46 + i * 19, 14, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(46 + i * 19, 206, 5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = 'bold 18px Consolas, monospace';
+    ctx.fillText('ESP32-S3-DevKitC-1', 150, 114);
+    ctx.font = '14px Consolas, monospace';
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillText('N16R8  GPIO 1-18', 175, 140);
+    ctx.fillText('UART/COM', 385, 62);
+    ctx.fillText('USB', 405, 165);
+    return new THREE.CanvasTexture(c);
+  }
+
+  function makeAdxlTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 192;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#1d4ed8';
+    ctx.fillRect(0, 0, 256, 192);
+    ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 4;
+    ctx.strokeRect(4, 4, 248, 184);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 24px Consolas, monospace';
+    ctx.fillText('GY-291', 28, 42);
+    ctx.font = 'bold 20px Consolas, monospace';
+    ctx.fillText('ADXL345', 28, 68);
+    // Pin labels along left/back edge
+    ctx.font = '12px Consolas, monospace';
+    ['GND','VCC','CS','INT1','INT2','SDO','SDA','SCL'].forEach((p, i) => {
+      ctx.fillStyle = '#eab308';
+      ctx.beginPath(); ctx.arc(24 + i * 30, 168, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillText(p, 13 + i * 30, 154);
+    });
+    // X/Y Axis arrows
+    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(185, 88); ctx.lineTo(228, 88); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(185, 88); ctx.lineTo(185, 46); ctx.stroke();
+    ctx.fillStyle = '#fde047'; ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('X', 231, 93); ctx.fillText('Y', 179, 39);
+    return new THREE.CanvasTexture(c);
+  }
+
+  function makePiHeaterTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 200;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#c26b14';
+    ctx.fillRect(0, 0, 256, 200);
+    // Copper serpentine heating trace
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let y = 26; y <= 174; y += 24) {
+      const dir = ((y - 26) / 24) % 2 === 0;
+      if (y === 26) ctx.moveTo(22, y);
+      if (dir) { ctx.lineTo(234, y); if (y + 24 <= 174) ctx.lineTo(234, y + 24); }
+      else { ctx.lineTo(22, y); if (y + 24 <= 174) ctx.lineTo(22, y + 24); }
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#fef3c7';
+    ctx.font = 'bold 17px Consolas, monospace';
+    ctx.fillText('PI 12V 0.8W', 66, 106);
+    return new THREE.CanvasTexture(c);
+  }
+
+  function makeWoodTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#b98655';
+    ctx.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 2) {
+      const shade = Math.sin(y * 0.11) * 14 + Math.cos(y * 0.37) * 6;
+      ctx.fillStyle = `rgb(${180 + shade}, ${128 + shade * 0.7}, ${78 + shade * 0.5})`;
+      ctx.fillRect(0, y, 256, 2);
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
+  function makeZoneOverlayTexture() {
+    const c = document.createElement('canvas');
+    c.width = 1440; c.height = 1120;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+
+    // Map world x in [-18, 18], z in [-14, 14] to canvas
+    const mx = (wx) => ((wx + 18) / 36) * c.width;
+    const mz = (wz) => ((wz + 14) / 28) * c.height;
+
+    // 12V Driver Zone Box
+    ctx.setLineDash([16, 10]);
+    ctx.strokeStyle = 'rgba(220, 38, 38, 0.55)';
+    ctx.fillStyle = 'rgba(254, 226, 226, 0.16)';
+    ctx.lineWidth = 4;
+    ctx.fillRect(mx(5.4), mz(-12.6), mx(17.1) - mx(5.4), mz(-0.4) - mz(-12.6));
+    ctx.strokeRect(mx(5.4), mz(-12.6), mx(17.1) - mx(5.4), mz(-0.4) - mz(-12.6));
+    ctx.fillStyle = 'rgba(185, 28, 28, 0.85)';
+    ctx.font = 'bold 26px "Microsoft YaHei", sans-serif';
+    ctx.fillText('12V 强电驱动区（与 3.3V 隔离 · 仅共地）', mx(5.8), mz(-11.2));
+
+    // Weak Signal Zone Box
+    ctx.strokeStyle = 'rgba(37, 99, 235, 0.40)';
+    ctx.fillStyle = 'rgba(219, 234, 254, 0.12)';
+    ctx.fillRect(mx(1.0), mz(0.4), mx(17.1) - mx(1.0), mz(12.2) - mz(0.4));
+    ctx.strokeRect(mx(1.0), mz(0.4), mx(17.1) - mx(1.0), mz(12.2) - mz(0.4));
+    ctx.fillStyle = 'rgba(29, 78, 216, 0.82)';
+    ctx.fillText('3.3V 弱电控制区（ESP32-S3 + 双拼面包板）', mx(1.6), mz(11.6));
+
+    // Stage + Scale Zone Box
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.30)';
+    ctx.fillStyle = 'rgba(241, 245, 249, 0.12)';
+    ctx.fillRect(mx(-17.0), mz(-12.6), mx(0.2) - mx(-17.0), mz(12.2) - mz(-12.6));
+    ctx.strokeRect(mx(-17.0), mz(-12.6), mx(0.2) - mx(-17.0), mz(12.2) - mz(-12.6));
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.fillText('机械执行与称重区（XZ 滑台 + 1KG 称架）', mx(-16.5), mz(11.6));
+
+    // Dimension lines
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.65)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(mx(-17.8), mz(13.2)); ctx.lineTo(mx(17.8), mz(13.2)); ctx.stroke();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+    ctx.font = 'bold 30px Consolas, "Microsoft YaHei", sans-serif';
+    ctx.fillText('←  360 mm (宽)  →', mx(-3.6), mz(13.0));
+
+    ctx.save();
+    ctx.translate(mx(-17.2), mz(2.8));
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('←  280 mm (深)  →', 0, 0);
+    ctx.restore();
+
+    return new THREE.CanvasTexture(c);
+  }
+
+  // Helper: add shadow-casting mesh
+  function addMesh(parent, geo, mat, x = 0, y = 0, z = 0, cast = true, recv = true) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = cast;
+    m.receiveShadow = recv;
+    parent.add(m);
+    return m;
+  }
+
+  // Shared materials
+  const matAnodBlack = new THREE.MeshStandardMaterial({ color: 0x1e242c, roughness: 0.42, metalness: 0.62 });
+  const matDarkMatte = new THREE.MeshStandardMaterial({ color: 0x2a313c, roughness: 0.58, metalness: 0.25 });
+  const matSteel = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.22, metalness: 0.92 });
+  const matAlum = new THREE.MeshStandardMaterial({ color: 0xc8cfd8, roughness: 0.30, metalness: 0.82 });
+  const matPCBGreen = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.48, metalness: 0.15 });
+  const matPCBBlack = new THREE.MeshStandardMaterial({ color: 0x1a1e24, roughness: 0.50, metalness: 0.12 });
+  const matPCBBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.46, metalness: 0.18 });
+  const matBrass = new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.28, metalness: 0.88 });
+  const matAcrylicClear = new THREE.MeshPhysicalMaterial({
+    color: 0xe6f2ff, transparent: true, opacity: 0.30, roughness: 0.08,
+    metalness: 0.05, clearcoat: 1.0, clearcoatRoughness: 0.06, side: THREE.DoubleSide
+  });
+
+  // -------------------------------------------------------------------------
+  // 4. Acrylic Base Plate (360 × 280 × 4.5 mm)
+  // -------------------------------------------------------------------------
+  const basePlate = addMesh(
+    scene,
+    new THREE.BoxGeometry(36.0, 0.45, 28.0),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xdbeafe, transparent: true, opacity: 0.26,
+      roughness: 0.09, metalness: 0.02, clearcoat: 0.9, depthWrite: false
+    }),
+    0, -0.225, 0, false, true
+  );
+  const baseEdges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(36.0, 0.45, 28.0)),
+    new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.55 })
+  );
+  baseEdges.position.y = -0.225;
+  scene.add(baseEdges);
+
+  // Corner rubber feet
+  const footGeo = new THREE.CylinderGeometry(0.65, 0.72, 0.37, 20);
+  const footMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+  [[-16.4, -12.4], [16.4, -12.4], [-16.4, 12.4], [16.4, 12.4]].forEach(([fx, fz]) => {
+    addMesh(scene, footGeo, footMat, fx, -0.635, fz);
+  });
+
+  // Optional dimension & zone overlay plane
+  const rulerOverlay = new THREE.Mesh(
+    new THREE.PlaneGeometry(36.0, 28.0),
+    new THREE.MeshBasicMaterial({ map: makeZoneOverlayTexture(), transparent: true, depthWrite: false })
+  );
+  rulerOverlay.rotation.x = -Math.PI / 2;
+  rulerOverlay.position.y = 0.02;
+  scene.add(rulerOverlay);
+
+  // -------------------------------------------------------------------------
+  // 5. XZ Dual-Axis GX28 Linear Stage (⊥ layout matching user's photo!)
+  // -------------------------------------------------------------------------
+  const stageGroup = new THREE.Group();
+  scene.add(stageGroup);
+
+  const STAGE_CENTER_Z = -8.5;
+  const DEFAULT_X = -7.6; // Directly aligned over 1kg load cell center!
+
+  // Helper: GX28 rail profile along X
+  // Base back plate + two side walls creating U-channel + lead screw + end blocks
+  const xBase = addMesh(stageGroup, new THREE.BoxGeometry(17.4, 0.65, 2.8), matAnodBlack, -4.3, 0.325, STAGE_CENTER_Z);
+  addMesh(stageGroup, new THREE.BoxGeometry(17.4, 1.55, 0.36), matAnodBlack, -4.3, 1.25, STAGE_CENTER_Z - 1.22);
+  addMesh(stageGroup, new THREE.BoxGeometry(17.4, 1.55, 0.36), matAnodBlack, -4.3, 1.25, STAGE_CENTER_Z + 1.22);
+  // Internal mounting holes hint along X rail bottom
+  [-11.2, -8.2, -5.2, -2.2, 0.8, 3.0].forEach(hx => {
+    addMesh(stageGroup, new THREE.CylinderGeometry(0.24, 0.24, 0.08, 16), matSteel, hx, 0.66, STAGE_CENTER_Z, false, true);
+  });
+  // End blocks
+  addMesh(stageGroup, new THREE.BoxGeometry(0.7, 2.8, 2.8), matAnodBlack, -12.65, 1.4, STAGE_CENTER_Z);
+  addMesh(stageGroup, new THREE.BoxGeometry(0.7, 2.8, 2.8), matAnodBlack, 4.05, 1.4, STAGE_CENTER_Z);
+  // X Lead screw (T6x4)
+  const xScrew = addMesh(stageGroup, new THREE.CylinderGeometry(0.29, 0.29, 16.4, 18), matSteel, -4.3, 1.45, STAGE_CENTER_Z);
+  xScrew.rotation.z = Math.PI / 2;
+  // X-axis NEMA 11 (28mm) Stepper Motor at LEFT end
+  const xMotor = addMesh(stageGroup, new THREE.BoxGeometry(3.2, 2.8, 2.8), matDarkMatte, -14.6, 1.4, STAGE_CENTER_Z);
+  addMesh(stageGroup, new THREE.BoxGeometry(0.5, 2.82, 2.82), matAnodBlack, -13.15, 1.4, STAGE_CENTER_Z);
+  addMesh(stageGroup, new THREE.CylinderGeometry(0.85, 0.85, 0.25, 20), matSteel, -16.22, 1.4, STAGE_CENTER_Z).rotation.z = Math.PI / 2;
+  // Hot-glue bead visual indicator along X base edges (subtle translucent clear bead)
+  const glueMat = new THREE.MeshPhysicalMaterial({ color: 0xf1f5f9, transparent: true, opacity: 0.48, roughness: 0.25 });
+  addMesh(stageGroup, new THREE.BoxGeometry(17.6, 0.14, 0.24), glueMat, -4.3, 0.07, STAGE_CENTER_Z + 1.48, false, false);
+  addMesh(stageGroup, new THREE.BoxGeometry(17.6, 0.14, 0.24), glueMat, -4.3, 0.07, STAGE_CENTER_Z - 1.48, false, false);
+
+  // X Limit Switch (left front end)
+  const xLimGroup = new THREE.Group();
+  xLimGroup.position.set(-12.2, 2.1, STAGE_CENTER_Z + 1.65);
+  addMesh(xLimGroup, new THREE.BoxGeometry(1.1, 0.55, 0.42), matPCBGreen, 0, 0, 0);
+  addMesh(xLimGroup, new THREE.BoxGeometry(0.75, 0.42, 0.36), matPCBBlack, 0, 0.35, 0);
+  addMesh(xLimGroup, new THREE.BoxGeometry(0.95, 0.06, 0.18), matSteel, 0.25, 0.62, 0).rotation.z = 0.22;
+  stageGroup.add(xLimGroup);
+
+  // X Moving Carriage + Vertical Z-Axis Stage attached to it!
+  const xCarriageGroup = new THREE.Group();
+  xCarriageGroup.position.set(DEFAULT_X, 0, STAGE_CENTER_Z);
+  stageGroup.add(xCarriageGroup);
+
+  // X carriage saddle block
+  addMesh(xCarriageGroup, new THREE.BoxGeometry(3.2, 1.55, 3.3), matAnodBlack, 0, 1.88, 0);
+  // Subtle L adapter plate connecting X carriage to vertical Z rail base
+  addMesh(xCarriageGroup, new THREE.BoxGeometry(2.85, 0.45, 3.3), matDarkMatte, 0, 2.86, 0.05);
+
+  // Vertical Z-axis GX28 Rail (height 17.5 = 175 mm, centered at z = +0.2 relative to X axis -> world z = -8.3)
+  const zRailGroup = new THREE.Group();
+  zRailGroup.position.set(0, 3.08, 0.15);
+  xCarriageGroup.add(zRailGroup);
+
+  addMesh(zRailGroup, new THREE.BoxGeometry(2.8, 17.0, 0.65), matAnodBlack, 0, 8.5, -0.85);
+  addMesh(zRailGroup, new THREE.BoxGeometry(0.36, 17.0, 1.55), matAnodBlack, -1.22, 8.5, 0.05);
+  addMesh(zRailGroup, new THREE.BoxGeometry(0.36, 17.0, 1.55), matAnodBlack, 1.22, 8.5, 0.05);
+  // Top & bottom bearing blocks
+  addMesh(zRailGroup, new THREE.BoxGeometry(2.8, 0.7, 2.7), matAnodBlack, 0, 0.35, 0.25);
+  addMesh(zRailGroup, new THREE.BoxGeometry(2.8, 0.7, 2.7), matAnodBlack, 0, 16.65, 0.25);
+  // Z Lead screw (vertical)
+  addMesh(zRailGroup, new THREE.CylinderGeometry(0.29, 0.29, 16.2, 18), matSteel, 0, 8.5, 0.25);
+  // Z-axis NEMA 11 (28mm) Stepper Motor at TOP end (matching user photo!)
+  addMesh(zRailGroup, new THREE.BoxGeometry(2.8, 3.2, 2.8), matDarkMatte, 0, 18.6, 0.25);
+  addMesh(zRailGroup, new THREE.CylinderGeometry(0.85, 0.85, 0.25, 20), matSteel, 0, 20.22, 0.25);
+
+  // Z Limit Switch (top-right side)
+  const zLimGroup = new THREE.Group();
+  zLimGroup.position.set(1.62, 15.2, 0.55);
+  addMesh(zLimGroup, new THREE.BoxGeometry(0.4, 1.1, 0.55), matPCBGreen, 0, 0, 0);
+  addMesh(zLimGroup, new THREE.BoxGeometry(0.35, 0.75, 0.42), matPCBBlack, 0.24, 0, 0);
+  zRailGroup.add(zLimGroup);
+
+  // Z Moving Carriage + Cantilevered Bionic Fingertip!
+  const REST_Z_LOCAL_Y = 7.4; // hovers cleanly above sample block
+  const zCarriageGroup = new THREE.Group();
+  zCarriageGroup.position.set(0, REST_Z_LOCAL_Y, 0.25);
+  zRailGroup.add(zCarriageGroup);
+
+  // Z carriage block (2x2 mounting holes visible on front!)
+  addMesh(zCarriageGroup, new THREE.BoxGeometry(2.9, 2.9, 1.45), matAnodBlack, 0, 0, 0.35);
+  // 4 M3 countersunk stainless screws securing the L-bracket
+  [[-0.78, 0.78], [0.78, 0.78], [-0.78, -0.78], [0.78, -0.78]].forEach(([sx, sy]) => {
+    const bolt = addMesh(zCarriageGroup, new THREE.CylinderGeometry(0.20, 0.20, 0.24, 14), matSteel, sx, sy, 1.16);
+    bolt.rotation.x = Math.PI / 2;
+  });
+
+  // --- Bionic Fingertip Cantilever Arm (extends straight forward over Load Cell center z=+3.2!) ---
+  // Load cell is at world z = +3.2. Z carriage center is at world z = -8.5 + 0.15 + 0.25 = -8.1.
+  // So forward arm length = 3.2 - (-8.1) = 11.3 units (113 mm overhang — compact & clear!)
+  const ARM_LEN = 11.3;
+  const tipAnchor = new THREE.Group();
+  tipAnchor.position.set(0, 0, 0);
+  zCarriageGroup.add(tipAnchor);
+
+  // Vertical mounting flange of 3D-printed bracket
+  const matBracket = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.62, metalness: 0.18 });
+  addMesh(tipAnchor, new THREE.BoxGeometry(3.0, 3.0, 0.42), matBracket, 0, 0, 1.25);
+  // Horizontal cantilever beam extending to fingertip pad
+  addMesh(tipAnchor, new THREE.BoxGeometry(2.2, 0.55, ARM_LEN - 0.8), matBracket, 0, 0.22, 1.25 + (ARM_LEN - 0.8) / 2);
+  // Side gusset reinforcement ribs
+  const ribShape = new THREE.Shape();
+  ribShape.moveTo(0, 0); ribShape.lineTo(5.6, 0); ribShape.lineTo(0, -1.65); ribShape.closePath();
+  const ribGeo = new THREE.ExtrudeGeometry(ribShape, { depth: 0.26, bevelEnabled: false });
+  [-0.95, 0.69].forEach(rx => {
+    const rib = new THREE.Mesh(ribGeo, matBracket);
+    rib.rotation.y = -Math.PI / 2;
+    rib.position.set(rx + 0.26, -0.05, 1.45);
+    rib.castShadow = true;
+    tipAnchor.add(rib);
+  });
+
+  // -------------------------------------------------------------------------
+  // 6. Multilayer Explodable Bionic Fingertip Stack (at local z = ARM_LEN)
+  // -------------------------------------------------------------------------
+  const stackGroup = new THREE.Group();
+  stackGroup.position.set(0, -0.25, ARM_LEN);
+  tipAnchor.add(stackGroup);
+
+  // Layer 1 (Top/Back): GY-291 ADXL345 Accelerometer
+  const layerAdxl = new THREE.Group();
+  stackGroup.add(layerAdxl);
+  addMesh(layerAdxl, new THREE.BoxGeometry(2.2, 0.16, 1.65), [
+    matPCBBlue, matPCBBlue,
+    new THREE.MeshStandardMaterial({ map: makeAdxlTexture(), roughness: 0.42 }),
+    matPCBBlue, matPCBBlue, matPCBBlue
+  ], 0, 0.84, 0);
+  // Black IC chip on top
+  addMesh(layerAdxl, new THREE.BoxGeometry(0.45, 0.10, 0.45), matPCBBlack, 0, 0.96, -0.05);
+  // 8 gold/silver header pins protruding back slightly
+  for (let i = 0; i < 8; i++) {
+    const pin = addMesh(layerAdxl, new THREE.BoxGeometry(0.06, 0.36, 0.06), matSteel, -0.78 + i * 0.22, 1.06, -0.62);
+  }
+  const adxlTapeMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, transparent: true, opacity: 0.55 });
+  addMesh(layerAdxl, new THREE.BoxGeometry(2.25, 0.05, 1.70), adxlTapeMat, 0, 0.74, 0);
+
+  // Layer 2: Fingertip Structural Block (3D-printed core)
+  const layerCore = new THREE.Group();
+  stackGroup.add(layerCore);
+  addMesh(layerCore, new THREE.BoxGeometry(2.55, 0.95, 2.25), matBracket, 0, 0.24, 0);
+
+  // Layer 3: PI Polyimide Flexible Heating Film (15×20mm)
+  const layerPi = new THREE.Group();
+  stackGroup.add(layerPi);
+  const piEmissiveMat = new THREE.MeshStandardMaterial({
+    map: makePiHeaterTexture(),
+    roughness: 0.35, metalness: 0.15,
+    emissive: new THREE.Color(0xff5500),
+    emissiveIntensity: 0.0
+  });
+  addMesh(layerPi, new THREE.BoxGeometry(2.05, 0.09, 1.55), piEmissiveMat, 0, -0.28, 0);
+  // Tiny amber kapton ribbon tail curving back
+  addMesh(layerPi, new THREE.BoxGeometry(0.55, 0.04, 1.15), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.38 }), 0, -0.28, -1.25);
+
+  // Layer 4: 1mm Soft Transparent Silicone Skin (22×20mm)
+  const layerSilicone = new THREE.Group();
+  stackGroup.add(layerSilicone);
+  const skinMat = new THREE.MeshPhysicalMaterial({
+    color: 0xf1f5f9, transparent: true, opacity: 0.72,
+    roughness: 0.32, metalness: 0.0, clearcoat: 0.35
+  });
+  addMesh(layerSilicone, new THREE.BoxGeometry(2.25, 0.18, 1.95), skinMat, 0, -0.43, 0);
+
+  // Layer 5: MF55 Ultra-thin Film NTC #1 (0.1mm contact-face thermistor)
+  const layerNtc = new THREE.Group();
+  stackGroup.add(layerNtc);
+  addMesh(layerNtc, new THREE.BoxGeometry(0.45, 0.05, 1.45), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35, metalness: 0.25 }), 0, -0.54, -0.35);
+  // Tiny dark NTC sensing bead centered on contact face
+  addMesh(layerNtc, new THREE.SphereGeometry(0.11, 14, 10), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.3 }), 0, -0.55, 0.15);
+
+  // Reference world position of fingertip bottom tip in rest state:
+  // stage Z=-8.5, zRail +0.15, zCarriage +0.25 -> -8.1 + ARM_LEN(11.3) = +3.2
+  // height: zRail(3.08) + REST_Z_LOCAL_Y(7.4) + stackGroup(-0.25) + ntc(-0.60) = ~9.63
+  const SCALE_X = DEFAULT_X;
+  const SCALE_Z = 3.2;
+
+  // -------------------------------------------------------------------------
+  // 7. 1KG Load Cell Weighing Base + Test Sample Block + HX711
+  // -------------------------------------------------------------------------
+  const scaleGroup = new THREE.Group();
+  scaleGroup.position.set(SCALE_X, 0, SCALE_Z);
+  scene.add(scaleGroup);
+
+  // 4 small clear rubber feet
+  [[3.2, 3.2], [-3.2, 3.2], [3.2, -3.2], [-3.2, -3.2]].forEach(([fx, fz]) => {
+    addMesh(scaleGroup, new THREE.CylinderGeometry(0.42, 0.46, 0.36, 16), matAcrylicClear, fx, 0.18, fz);
+  });
+  // Bottom circular clear acrylic disc (Ø100mm -> r=5.0)
+  addMesh(scaleGroup, new THREE.CylinderGeometry(5.0, 5.0, 0.36, 48), matAcrylicClear, 0, 0.54, 0, false, true);
+  const bRing = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints(Array.from({ length: 48 }, (_, i) => {
+      const a = (i / 48) * Math.PI * 2;
+      return new THREE.Vector3(Math.cos(a) * 5.0, 0.72, Math.sin(a) * 5.0);
+    })),
+    new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.55 })
+  );
+  scaleGroup.add(bRing);
+
+  // Fixed aluminum spacer on right side of bottom disc + Parallel-beam Load Cell
+  addMesh(scaleGroup, new THREE.CylinderGeometry(0.55, 0.55, 0.38, 16), matAlum, 2.5, 0.91, 0);
+  const beamGroup = new THREE.Group();
+  beamGroup.position.set(0, 1.72, 0);
+  scaleGroup.add(beamGroup);
+  addMesh(beamGroup, new THREE.BoxGeometry(7.6, 1.24, 1.24), matAlum, 0, 0, 0);
+  // Figure-8 cutout hole hints (dark recessed cylinders)
+  [-0.82, 0.82].forEach(hx => {
+    const hole = addMesh(beamGroup, new THREE.CylinderGeometry(0.32, 0.32, 1.28, 16), matDarkMatte, hx, 0, 0, false, false);
+    hole.rotation.x = Math.PI / 2;
+  });
+  // White strain gauge potting blob on top of beam
+  addMesh(beamGroup, new THREE.BoxGeometry(1.8, 0.12, 0.95), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }), 0, 0.65, 0);
+  // Moving spacer on left side of beam supporting top pan
+  const panGroup = new THREE.Group();
+  scaleGroup.add(panGroup);
+  addMesh(panGroup, new THREE.CylinderGeometry(0.55, 0.55, 0.60, 16), matAlum, -2.5, 2.64, 0);
+  // Top circular acrylic weighing pan
+  addMesh(panGroup, new THREE.CylinderGeometry(5.0, 5.0, 0.36, 48), matAcrylicClear, 0, 3.12, 0, true, true);
+  const tRing = bRing.clone(); tRing.position.y = 2.58; panGroup.add(tRing);
+
+  // Subtle center target cross on weighing pan
+  const targetGeo = new THREE.RingGeometry(0.6, 0.68, 28);
+  const targetMat = new THREE.MeshBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+  const targetRing = new THREE.Mesh(targetGeo, targetMat);
+  targetRing.rotation.x = -Math.PI / 2;
+  targetRing.position.y = 3.31;
+  panGroup.add(targetRing);
+
+  // Test Sample Block (10 mm = 1.0 unit thick, sits at y = 3.30 to 4.30)
+  const woodTex = makeWoodTexture();
+  let sampleMesh = null;
+  function setSampleMaterial(key) {
+    const p = MAT_PROFILES[key];
+    if (sampleMesh) panGroup.remove(sampleMesh);
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: p.color,
+      map: key === 'wood' ? woodTex : null,
+      metalness: p.metal,
+      roughness: p.rough,
+      transparent: p.opacity < 1,
+      opacity: p.opacity,
+      clearcoat: key === 'acrylic' ? 1.0 : (key === 'aluminum' ? 0.3 : 0.05)
+    });
+    sampleMesh = addMesh(panGroup, new THREE.BoxGeometry(p.size[0], p.size[1], p.size[2]), mat, 0, 3.30 + p.size[1] / 2, 0);
+  }
+  setSampleMaterial('aluminum');
+
+  // HX711 Green Amplifier Module (beside load cell)
+  const hxGroup = new THREE.Group();
+  hxGroup.position.set(-0.6, 0.20, 6.2);
+  scene.add(hxGroup);
+  addMesh(hxGroup, new THREE.BoxGeometry(3.4, 0.16, 2.0), matPCBGreen, 0, 0, 0);
+  addMesh(hxGroup, new THREE.BoxGeometry(0.95, 0.16, 0.48), matPCBBlack, 0.1, 0.14, 0);
+  // White 4-pin JST socket on left + 4 pins on right
+  addMesh(hxGroup, new THREE.BoxGeometry(0.55, 0.55, 1.05), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 }), -1.42, 0.32, 0);
+  for (let i = 0; i < 4; i++) {
+    addMesh(hxGroup, new THREE.CylinderGeometry(0.04, 0.04, 0.55, 8), matSteel, 1.45, 0.28, -0.45 + i * 0.30);
+  }
+
+  // -------------------------------------------------------------------------
+  // 8. Dual-Joined Breadboard + ESP32-S3 + 10kΩ Resistors + Ambient NTC
+  // -------------------------------------------------------------------------
+  const bbGroup = new THREE.Group();
+  bbGroup.position.set(9.2, 0.44, 5.2);
+  scene.add(bbGroup);
+  const bbSideMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.65 });
+  const bbTopMat = new THREE.MeshStandardMaterial({ map: makeBreadboardTexture(), roughness: 0.62 });
+  addMesh(bbGroup, new THREE.BoxGeometry(15.2, 0.88, 10.6), [bbSideMat, bbSideMat, bbTopMat, bbSideMat, bbSideMat, bbSideMat], 0, 0, 0);
+
+  // ESP32-S3-DevKitC-1 N16R8 (dual USB-C pointing right!)
+  const espGroup = new THREE.Group();
+  espGroup.position.set(1.6, 0.92, -0.1);
+  bbGroup.add(espGroup);
+  addMesh(espGroup, new THREE.BoxGeometry(6.4, 0.18, 2.8), [
+    matPCBBlack, matPCBBlack,
+    new THREE.MeshStandardMaterial({ map: makeEspTexture(), roughness: 0.45 }),
+    matPCBBlack, matPCBBlack, matPCBBlack
+  ], 0, 0, 0);
+  // RF metal shield + PCB antenna
+  addMesh(espGroup, new THREE.BoxGeometry(1.9, 0.34, 1.8), matSteel, -1.6, 0.25, 0);
+  addMesh(espGroup, new THREE.BoxGeometry(0.65, 0.14, 1.8), matPCBBlack, -2.85, 0.10, 0);
+  // Dual USB-C metallic ports facing right (+X)
+  addMesh(espGroup, new THREE.BoxGeometry(0.75, 0.32, 0.88), matSteel, 2.95, 0.22, -0.62);
+  addMesh(espGroup, new THREE.BoxGeometry(0.75, 0.32, 0.88), matSteel, 2.95, 0.22, 0.62);
+  // Tiny WS2812 RGB LED status glow
+  const espLedMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 1.5 });
+  addMesh(espGroup, new THREE.BoxGeometry(0.28, 0.16, 0.28), espLedMat, 1.55, 0.16, 0.0, false, false);
+  // Header pin rows
+  for (let i = 0; i < 20; i++) {
+    addMesh(espGroup, new THREE.BoxGeometry(0.06, 0.50, 0.06), matBrass, -2.6 + i * 0.26, -0.26, -1.18, false, false);
+    addMesh(espGroup, new THREE.BoxGeometry(0.06, 0.50, 0.06), matBrass, -2.6 + i * 0.26, -0.26, 1.18, false, false);
+  }
+
+  // Two 10 kΩ 1% Metal Film Resistors (blue axial body, seated beside ESP32)
+  [-2.6, -1.6].forEach((rx) => {
+    const rGroup = new THREE.Group();
+    rGroup.position.set(rx, 0.68, 2.65);
+    addMesh(rGroup, new THREE.CylinderGeometry(0.14, 0.14, 0.88, 12), new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.4 }), 0, 0, 0).rotation.x = Math.PI / 2;
+    addMesh(rGroup, new THREE.CylinderGeometry(0.03, 0.03, 1.55, 8), matSteel, 0, -0.05, 0).rotation.x = Math.PI / 2;
+    addMesh(rGroup, new THREE.CylinderGeometry(0.03, 0.03, 0.35, 8), matSteel, 0, -0.20, -0.76);
+    addMesh(rGroup, new THREE.CylinderGeometry(0.03, 0.03, 0.35, 8), matSteel, 0, -0.20, 0.76);
+    bbGroup.add(rGroup);
+  });
+
+  // Ambient MF55 NTC #2 standing off breadboard front edge
+  const ambNtc = new THREE.Group();
+  ambNtc.position.set(-4.6, 1.15, 3.8);
+  addMesh(ambNtc, new THREE.BoxGeometry(0.06, 0.9, 0.06), matSteel, -0.1, -0.35, 0);
+  addMesh(ambNtc, new THREE.BoxGeometry(0.06, 0.9, 0.06), matSteel, 0.1, -0.35, 0);
+  addMesh(ambNtc, new THREE.BoxGeometry(0.45, 0.75, 0.05), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 }), 0, 0.25, 0);
+  bbGroup.add(ambNtc);
+
+  // -------------------------------------------------------------------------
+  // 9. 12V Power & Stepper Driver Zone (Back-Right)
+  // -------------------------------------------------------------------------
+  function createTmcBoard(x, z, labelColor) {
+    const g = new THREE.Group();
+    g.position.set(x, 0.22, z);
+    // 42 Expansion Board
+    addMesh(g, new THREE.BoxGeometry(4.2, 0.18, 4.2), matPCBBlack, 0, 0, 0);
+    // Green screw terminal for 12V input
+    addMesh(g, new THREE.BoxGeometry(1.1, 0.85, 0.72), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45 }), -1.35, 0.48, -1.65);
+    // White 4-pin motor connector
+    addMesh(g, new THREE.BoxGeometry(1.15, 0.65, 0.65), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }), 1.1, 0.38, -1.65);
+    // Tiny DIP switch bank
+    addMesh(g, new THREE.BoxGeometry(1.05, 0.32, 0.62), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 }), -0.75, 0.24, 1.55);
+    // Stacked TMC2209 silent driver PCB
+    addMesh(g, new THREE.BoxGeometry(1.55, 0.16, 2.05), new THREE.MeshStandardMaterial({ color: labelColor, roughness: 0.45 }), 0.2, 0.52, 0.0);
+    // Silver finned aluminum heatsink on top of TMC2209
+    addMesh(g, new THREE.BoxGeometry(0.92, 0.42, 0.92), matAlum, 0.2, 0.81, -0.18);
+    for (let f = -3; f <= 3; f++) {
+      addMesh(g, new THREE.BoxGeometry(0.06, 0.34, 0.92), matSteel, 0.2 + f * 0.13, 1.14, -0.18);
+    }
+    // Brass Vref potentiometer
+    addMesh(g, new THREE.CylinderGeometry(0.14, 0.14, 0.20, 12), matBrass, 0.2, 0.68, 0.62);
+    scene.add(g);
+    return g;
+  }
+
+  createTmcBoard(8.2, -6.8, 0x1e3a8a);   // X-axis TMC2209 #1
+  createTmcBoard(13.6, -6.8, 0x312e81);  // Z-axis TMC2209 #2
+
+  // D4184 Dual-MOS PWM Heater Switch Board
+  const mosGroup = new THREE.Group();
+  mosGroup.position.set(11.0, 0.22, -2.5);
+  scene.add(mosGroup);
+  addMesh(mosGroup, new THREE.BoxGeometry(3.4, 0.16, 1.75), matPCBBlue, 0, 0, 0);
+  addMesh(mosGroup, new THREE.BoxGeometry(0.62, 0.18, 0.56), matPCBBlack, -0.35, 0.16, 0);
+  addMesh(mosGroup, new THREE.BoxGeometry(0.62, 0.18, 0.56), matPCBBlack, 0.45, 0.16, 0);
+  const mosLedMat = new THREE.MeshStandardMaterial({ color: 0xf87171, emissive: 0xef4444, emissiveIntensity: 0.0 });
+  addMesh(mosGroup, new THREE.BoxGeometry(0.24, 0.14, 0.18), mosLedMat, -1.1, 0.15, 0.3, false, false);
+
+  // DC5521 12V 3A Barrel Connector
+  const dcGroup = new THREE.Group();
+  dcGroup.position.set(15.2, 0.46, -11.4);
+  scene.add(dcGroup);
+  addMesh(dcGroup, new THREE.CylinderGeometry(0.55, 0.55, 1.8, 18), matPCBBlack, 0, 0, 0).rotation.x = Math.PI / 2;
+  addMesh(dcGroup, new THREE.CylinderGeometry(0.32, 0.32, 0.45, 16), matSteel, 0, 0, 1.05).rotation.x = Math.PI / 2;
+
+  // -------------------------------------------------------------------------
+  // 10. Color-Coded 3D Tube Harnesses + Dynamic Moving Umbilical Loop
+  // -------------------------------------------------------------------------
+  const wiresRoot = new THREE.Group();
+  scene.add(wiresRoot);
+  const wireEntries = []; // { mesh, group: 'pwr12'|'sig33'|'umbilical'|'gnd' }
+
+  function addWire(points, radius, color, group) {
+    const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+    const geo = new THREE.TubeGeometry(curve, 36, radius, 8, false);
+    const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.48, metalness: 0.08, transparent: true, opacity: 0.96 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    wiresRoot.add(mesh);
+    wireEntries.push({ mesh, mat, group });
+    return mesh;
+  }
+
+  // 12V Power Red/Black Harness
+  addWire([[15.2, 0.5, -12.3], [15.2, 0.4, -14.8], [15.2, 0.3, -17.5]], 0.16, 0x18181b, 'pwr12'); // adapter cord
+  addWire([[15.2, 0.5, -10.4], [14.0, 0.7, -9.8], [12.3, 0.9, -8.5]], 0.10, 0xdc2626, 'pwr12'); // DC->Z TMC 12V+
+  addWire([[15.2, 0.5, -10.4], [11.5, 0.7, -10.4], [6.85, 0.9, -8.5]], 0.10, 0xdc2626, 'pwr12'); // DC->X TMC 12V+
+  addWire([[12.3, 0.9, -8.5], [10.0, 0.65, -5.0], [9.5, 0.5, -2.5]], 0.09, 0xdc2626, 'pwr12'); // -> D4184 IN+
+  // Common GND tie (12V zone -> Breadboard blue rail)
+  addWire([[6.85, 0.85, -8.2], [5.8, 0.5, -4.5], [3.2, 0.75, 0.6]], 0.09, 0x1e293b, 'gnd');
+  // X-axis stepper 4-wire bundle
+  addWire([[9.3, 0.7, -8.5], [5.0, 0.9, -11.4], [-9.2, 1.3, -11.8], [-14.6, 1.8, -10.1]], 0.14, 0x27272a, 'pwr12');
+  // Z-axis stepper 4-wire bundle (stays slightly high & loose)
+  addWire([[14.7, 0.7, -8.5], [11.0, 2.2, -11.2], [2.5, 8.5, -12.0], [-4.8, 19.6, -10.8], [-7.5, 21.0, -9.6]], 0.14, 0x27272a, 'pwr12');
+
+  // USB-C Data Cable exiting ESP32 UART/COM port
+  addWire([[14.1, 1.1, 4.5], [16.5, 1.0, 4.5], [19.8, 0.2, 4.8], [22.0, -0.5, 5.2]], 0.14, 0x334155, 'sig33');
+
+  // 3.3V Signal DuPont Jumpers
+  // Load cell -> HX711 (red/black/white/green)
+  addWire([[-6.0, 1.8, 3.2], [-3.8, 1.0, 4.8], [-2.1, 0.5, 6.0]], 0.06, 0xef4444, 'sig33');
+  addWire([[-6.0, 1.7, 3.3], [-3.9, 0.9, 5.0], [-2.1, 0.5, 6.2]], 0.06, 0x1e293b, 'sig33');
+  addWire([[-6.0, 1.6, 3.4], [-4.0, 0.8, 5.2], [-2.1, 0.5, 6.4]], 0.06, 0x10b981, 'sig33');
+  // HX711 -> ESP32 Breadboard (GPIO8/9 + 3V3/GND)
+  addWire([[0.85, 0.45, 5.9], [2.4, 0.9, 5.6], [6.2, 1.3, 4.5]], 0.065, 0x2563eb, 'sig33');
+  addWire([[0.85, 0.45, 6.2], [2.6, 0.95, 6.0], [6.6, 1.3, 4.3]], 0.065, 0x0ea5e9, 'sig33');
+  addWire([[0.85, 0.45, 6.5], [2.5, 0.75, 6.8], [4.0, 1.0, 8.2]], 0.065, 0xdc2626, 'sig33');
+  addWire([[0.85, 0.45, 6.8], [2.3, 0.65, 7.3], [3.6, 1.0, 8.8]], 0.065, 0x1e293b, 'gnd');
+  // ESP32 -> TMC2209 X/Z STEP/DIR/EN signals
+  addWire([[8.4, 1.35, 3.9], [7.8, 1.6, 0.6], [8.2, 0.8, -4.7]], 0.065, 0x3b82f6, 'sig33');
+  addWire([[8.9, 1.35, 3.9], [8.3, 1.6, 0.4], [8.5, 0.8, -4.7]], 0.065, 0x6366f1, 'sig33');
+  addWire([[10.1, 1.35, 3.9], [12.4, 1.5, 0.4], [13.6, 0.8, -4.7]], 0.065, 0x2563eb, 'sig33');
+  addWire([[10.6, 1.35, 3.9], [12.9, 1.5, 0.2], [13.9, 0.8, -4.7]], 0.065, 0x4f46e5, 'sig33');
+  // ESP32 GPIO14 -> D4184 PWM trigger
+  addWire([[11.6, 1.35, 3.9], [11.2, 1.45, 1.1], [11.0, 0.45, -1.6]], 0.065, 0xf59e0b, 'sig33');
+  // Limit switches -> ESP32
+  addWire([[-12.2, 2.5, -6.9], [-9.2, 3.0, -5.0], [1.2, 1.2, 1.2], [9.3, 1.3, 3.9]], 0.055, 0x10b981, 'sig33');
+  addWire([[-6.0, 18.2, -7.8], [-3.8, 16.0, -6.2], [4.5, 2.5, -1.2], [11.0, 1.3, 3.9]], 0.055, 0x10b981, 'sig33');
+
+  // Dynamic Moving Umbilical Bundle (updated whenever X/Z carriage moves or fingertip explodes!)
+  const umbMatADXL = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.46, transparent: true, opacity: 0.95 });
+  const umbMatHeat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.46, transparent: true, opacity: 0.95 });
+  let umbMeshADXL = null, umbMeshHeat = null;
+
+  // Subtle dashed alignment guide line shown when exploded
+  const explodeAxisLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -3.8, 0), new THREE.Vector3(0, 3.6, 0)]),
+    new THREE.LineDashedMaterial({ color: 0x64748b, dashSize: 0.25, gapSize: 0.18, transparent: true, opacity: 0.65 })
+  );
+  explodeAxisLine.computeLineDistances();
+  explodeAxisLine.visible = false;
+  stackGroup.add(explodeAxisLine);
+
+  function rebuildUmbilical() {
+    if (umbMeshADXL) { wiresRoot.remove(umbMeshADXL); umbMeshADXL.geometry.dispose(); }
+    if (umbMeshHeat) { wiresRoot.remove(umbMeshHeat); umbMeshHeat.geometry.dispose(); }
+
+    const cx = xCarriageGroup.position.x;
+    const cy = 3.08 + zCarriageGroup.position.y;
+    const tipCenterZ = 3.2;
+
+    // Route ADXL345 blue ribbon from back edge of ADXL PCB, clearing LEFT side of cantilever arm
+    const adxlY = cy - 0.25 + 1.0 + layerAdxl.position.y;
+    const adxlCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(cx - 0.45, adxlY, tipCenterZ - 0.72),
+      new THREE.Vector3(cx - 1.55, adxlY + 0.35, tipCenterZ - 1.6),
+      new THREE.Vector3(cx - 1.95, cy + 1.4, -2.5),
+      new THREE.Vector3(cx - 2.15, cy + 2.8, -7.8),
+      new THREE.Vector3(cx - 0.4, cy + 1.8, -11.4),
+      new THREE.Vector3(2.8, 4.6, -8.5),
+      new THREE.Vector3(5.6, 1.35, 2.2),
+      new THREE.Vector3(9.8, 1.35, 3.9)
+    ]);
+    umbMeshADXL = new THREE.Mesh(new THREE.TubeGeometry(adxlCurve, 44, 0.095, 8, false), umbMatADXL);
+    umbMeshADXL.castShadow = true;
+    wiresRoot.add(umbMeshADXL);
+
+    // Route PI heater + NTC orange cable from back tail of PI film, clearing RIGHT side of cantilever arm
+    const piY = cy - 0.25 - 0.28 + layerPi.position.y;
+    const heatCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(cx + 0.25, piY, tipCenterZ - 1.65),
+      new THREE.Vector3(cx + 1.45, piY + 0.2, tipCenterZ - 2.2),
+      new THREE.Vector3(cx + 1.85, cy + 0.55, -2.5),
+      new THREE.Vector3(cx + 2.25, cy + 1.9, -7.6),
+      new THREE.Vector3(cx + 3.0, cy + 0.7, -9.8),
+      new THREE.Vector3(8.5, 2.1, -4.6),
+      new THREE.Vector3(11.6, 0.48, -2.5)
+    ]);
+    umbMeshHeat = new THREE.Mesh(new THREE.TubeGeometry(heatCurve, 44, 0.085, 8, false), umbMatHeat);
+    umbMeshHeat.castShadow = true;
+    wiresRoot.add(umbMeshHeat);
+
+    applyCircuitFilter(currentCircuit);
+  }
+
+  // -------------------------------------------------------------------------
+  // 11. Interactive Callout Labels (HTML projected over 3D!)
+  // -------------------------------------------------------------------------
+  const PART_INFO = [
+    {
+      id: 'xz', title: 'GX28 XZ 十字步进滑台', color: '#0f172a', group: 'pwr12',
+      pos: () => new THREE.Vector3(xCarriageGroup.position.x - 1.5, 20.6, -8.2),
+      meta: 'T6×4 丝杆 · 100mm 行程 · 28 步进电机 (0.6A)',
+      desc: '底部 X 轴水平粘/锁在亚克力板上，竖直 Z 轴由商家打孔固定在 X 滑块上（成正 ⊥ 字型）。16 细分下每微步精确位移 1.25 μm。'
+    },
+    {
+      id: 'tip', title: '五层仿生指尖总成', color: '#d97706', group: 'umbilical',
+      pos: () => {
+        const v = new THREE.Vector3(0, 0.9, ARM_LEN);
+        tipAnchor.localToWorld(v);
+        return v;
+      },
+      meta: 'ADXL345 + 夹具 + PI 加热膜 + 1mm 硅胶 + MF55 NTC',
+      desc: '拉动右侧「指尖多层爆炸图」滑块可逐层拆开查看顺序！注意 0.1mm 超薄 MF55 NTC 必须贴在最底面直接接触试样。'
+    },
+    {
+      id: 'scale', title: '1KG 称重测力架 + 试样', color: '#2563eb', group: 'sig33',
+      pos: () => new THREE.Vector3(SCALE_X - 2.2, 4.6, SCALE_Z + 1.8),
+      meta: '双亚克力圆盘 Ø100mm + 铝制称重梁 · 试样统一厚 10mm',
+      desc: '正对 Z 轴指尖正下方。铝/木/亚克力/硅胶四类试样统一 10mm 厚度；配合 Z 轴微步位移算出等效刚度 K_eq。'
+    },
+    {
+      id: 'hx711', title: 'HX711 放大板', color: '#16a34a', group: 'sig33',
+      pos: () => new THREE.Vector3(-0.6, 0.8, 6.2),
+      meta: '24-bit ADC · DT→GPIO8 / SCK→GPIO9 · 3.3V',
+      desc: '连接称重梁 4 根细线（红黑绿白），把微伏级应变信号放大转数字信号送给 ESP32-S3（建议短接 RATE 切至 80 Hz）。'
+    },
+    {
+      id: 'esp', title: 'ESP32-S3 + 双拼面包板', color: '#2563eb', group: 'sig33',
+      pos: () => new THREE.Vector3(10.8, 1.8, 5.1),
+      meta: 'N16R8 · USB 独立 5V 供电 · 3.3V 弱电核心区',
+      desc: '主控独立接电脑 USB 口，负责采集力/热/振信号并输出 STEP/DIR/PWM。面包板旁插 2 只 10kΩ 电阻给双路 MF55 NTC 分压。'
+    },
+    {
+      id: 'tmc', title: '2× TMC2209 静音驱动', color: '#dc2626', group: 'pwr12',
+      pos: () => new THREE.Vector3(8.6, 2.1, -6.8),
+      meta: '42 扩展板 · 12V 动力供电 · Vref ≈ 0.65V',
+      desc: '16 细分静音驱动避免电机抖动淹没摩擦振动信号。首次上电前须用万用表调小电位器 Vref 至 0.60–0.75V 保护 28 电机。'
+    },
+    {
+      id: 'mos', title: 'D4184 加热开关板', color: '#d97706', group: 'pwr12',
+      pos: () => new THREE.Vector3(11.0, 1.0, -2.5),
+      meta: 'GPIO14 高电平 PWM → 12V 0.8W PI 加热膜',
+      desc: '将指尖恒温预热至 38–40°C，接触试样瞬间切断 PWM 使其自然降温，通过 2s 温降斜率分辨金属/木材/塑料导热性。'
+    }
+  ];
+
+  const labelsLayer = document.getElementById('labels-layer');
+  const labelEls = PART_INFO.map(info => {
+    const el = document.createElement('div');
+    el.className = 'label-pin';
+    el.innerHTML = `<div class="label-tag"><span class="label-dot" style="background:${info.color}"></span>${info.title}</div><div class="label-stem"></div>`;
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      selectPart(info.id);
+    });
+    labelsLayer.appendChild(el);
+    return { info, el };
+  });
+
+  function selectPart(id) {
+    const info = PART_INFO.find(p => p.id === id);
+    if (!info) return;
+    labelEls.forEach(item => item.el.classList.toggle('is-active', item.info.id === id));
+    document.getElementById('pc-title').textContent = info.title;
+    document.getElementById('pc-meta').textContent = info.meta;
+    document.getElementById('pc-desc').textContent = info.desc;
+    document.getElementById('part-card').classList.add('show');
+  }
+  document.getElementById('pc-close').addEventListener('click', () => {
+    document.getElementById('part-card').classList.remove('show');
+    labelEls.forEach(i => i.el.classList.remove('is-active'));
+  });
+
+  // -------------------------------------------------------------------------
+  // 12. UI State, Circuit Filter, Explode Slider, Camera Presets
+  // -------------------------------------------------------------------------
+  let showLabels = true, showRuler = true, showWires = true;
+  let currentCircuit = 'all';
+  let currentMatKey = 'aluminum';
+  let explodeFactor = 0;
+
+  function applyCircuitFilter(mode) {
+    currentCircuit = mode;
+    wireEntries.forEach(w => {
+      const match = (mode === 'all' || w.group === mode || (mode === 'pwr12' && w.group === 'gnd'));
+      w.mat.opacity = match ? 0.96 : 0.12;
+    });
+    if (umbMeshADXL) umbMatADXL.opacity = (mode === 'all' || mode === 'umbilical' || mode === 'sig33') ? 0.95 : 0.12;
+    if (umbMeshHeat) umbMatHeat.opacity = (mode === 'all' || mode === 'umbilical' || mode === 'pwr12') ? 0.95 : 0.12;
+    labelEls.forEach(l => {
+      const match = (mode === 'all' || l.info.group === mode);
+      l.el.classList.toggle('is-dimmed', !match);
+    });
+  }
+
+  document.querySelectorAll('[data-circuit]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-circuit]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyCircuitFilter(btn.dataset.circuit);
+    });
+  });
+
+  document.getElementById('explode-slider').addEventListener('input', (e) => {
+    explodeFactor = Number(e.target.value) / 100;
+    document.getElementById('explode-val').textContent = e.target.value + '%';
+    layerAdxl.position.y = explodeFactor * 2.1;
+    layerCore.position.y = explodeFactor * 0.7;
+    layerPi.position.y = -explodeFactor * 0.7;
+    layerSilicone.position.y = -explodeFactor * 1.9;
+    layerNtc.position.y = -explodeFactor * 2.9;
+    explodeAxisLine.visible = explodeFactor > 0.05;
+    rebuildUmbilical();
+  });
+
+  document.getElementById('btn-labels').addEventListener('click', (e) => {
+    showLabels = !showLabels;
+    e.currentTarget.classList.toggle('active', showLabels);
+    labelsLayer.style.display = showLabels ? 'block' : 'none';
+  });
+  document.getElementById('btn-ruler').addEventListener('click', (e) => {
+    showRuler = !showRuler;
+    e.currentTarget.classList.toggle('active', showRuler);
+    rulerOverlay.visible = showRuler;
+  });
+  document.getElementById('btn-wires').addEventListener('click', (e) => {
+    showWires = !showWires;
+    e.currentTarget.classList.toggle('active', showWires);
+    wiresRoot.visible = showWires;
+  });
+  document.getElementById('inspector-toggle').addEventListener('click', () => {
+    const body = document.getElementById('inspector-body');
+    const collapsed = body.classList.toggle('collapsed');
+    document.getElementById('collapse-icon').textContent = collapsed ? '+' : '−';
+  });
+
+  // Camera Presets (smooth lerp, framed cleanly inside free viewport margins)
+  const CAM_PRESETS = {
+    iso:   { pos: [24, 29, 48],     tgt: [3.2, 6.8, -1.2] },
+    front: { pos: [-1, 13, 46],     tgt: [0.5, 7.2, -2.0] },
+    tip:   { pos: [6.5, 11.2, 18.5], tgt: [-6.8, 8.2, 2.8] },
+    top:   { pos: [3.5, 58, 1.5],   tgt: [3.5, 0.5, -0.8] },
+    back:  { pos: [19, 23, -40],    tgt: [1.5, 7.0, -3.5] }
+  };
+  let camAnim = null;
+  document.querySelectorAll('[data-cam]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-cam]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const p = CAM_PRESETS[btn.dataset.cam];
+      camAnim = {
+        startPos: camera.position.clone(),
+        startTgt: controls.target.clone(),
+        endPos: new THREE.Vector3(...p.pos),
+        endTgt: new THREE.Vector3(...p.tgt),
+        t: 0
+      };
+    });
+  });
+
+  // Sample switcher
+  document.querySelectorAll('[data-mat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-mat]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentMatKey = btn.dataset.mat;
+      setSampleMaterial(currentMatKey);
+      document.getElementById('decision-text').textContent = `已切换「${MAT_PROFILES[currentMatKey].name}」：${MAT_PROFILES[currentMatKey].note}`;
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // 13. Full Active-Sensing Cycle Animation + Sparkline Telemetry
+  // -------------------------------------------------------------------------
+  let demoRunning = false;
+  let demoTime = 0;
+  let sparkHistory = [];
+  const sparkCanvas = document.getElementById('sparkCanvas');
+  const sctx = sparkCanvas.getContext('2d');
+
+  function drawSparkline() {
+    const w = sparkCanvas.width, h = sparkCanvas.height;
+    sctx.clearRect(0, 0, w, h);
+    if (sparkHistory.length < 2) return;
+    const drawCurve = (getter, color, maxV) => {
+      sctx.strokeStyle = color; sctx.lineWidth = 1.6; sctx.beginPath();
+      sparkHistory.forEach((pt, i) => {
+        const x = (i / 100) * w;
+        const y = h - 4 - Math.min(1, Math.max(0, getter(pt) / maxV)) * (h - 8);
+        if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+      });
+      sctx.stroke();
+    };
+    drawCurve(p => p.f, '#38bdf8', 3.5);
+    drawCurve(p => (p.t - 22) / 20, '#fbbf24', 1.0);
+    drawCurve(p => p.v, '#34d399', 0.65);
+  }
+
+  document.getElementById('btn-play').addEventListener('click', (e) => {
+    demoRunning = !demoRunning;
+    demoTime = 0;
+    sparkHistory = [];
+    e.currentTarget.classList.toggle('running', demoRunning);
+    e.currentTarget.textContent = demoRunning ? '⏹ 停止演示' : '▶ 演示采集动作';
+    if (!demoRunning) {
+      resetMechanism();
+      setPhase('待机就绪', 'IDLE', '', '已复位，可点击播放演示或拖拽查看结构。');
+    }
+  });
+
+  function setPhase(text, pill, cls, desc) {
+    document.getElementById('phase-text').textContent = text;
+    const pEl = document.getElementById('phase-pill');
+    pEl.textContent = pill;
+    pEl.className = 'tele-pill ' + cls;
+    if (desc) document.getElementById('decision-text').textContent = desc;
+  }
+
+  function resetMechanism() {
+    xCarriageGroup.position.x = DEFAULT_X;
+    zCarriageGroup.position.y = REST_Z_LOCAL_Y;
+    panGroup.position.y = 0;
+    piEmissiveMat.emissiveIntensity = 0;
+    mosLedMat.emissiveIntensity = 0;
+    espLedMat.emissive.setHex(0x0ea5e9);
+    rebuildUmbilical();
+  }
+
+  // Contact height: sample top is at y=4.30 -> zCarriage local Y where NTC kisses sample ≈ 2.02
+  const CONTACT_Z_Y = 2.12;
+
+  function stepDemo(dt) {
+    const prof = MAT_PROFILES[currentMatKey];
+    demoTime += dt;
+    let fz = 0, temp = 25.0, vib = 0.01;
+    let x = DEFAULT_X, zY = REST_Z_LOCAL_Y, panDrop = 0;
+
+    if (demoTime < 2.2) {
+      // Phase 1: Preheat PI heating film to 39.5°C
+      const k = demoTime / 2.2;
+      temp = 25.0 + k * 14.5;
+      piEmissiveMat.emissiveIntensity = 0.4 + Math.sin(demoTime * 10) * 0.15 + k * 0.85;
+      mosLedMat.emissiveIntensity = 1.8;
+      espLedMat.emissive.setHex(0xf59e0b);
+      setPhase('① 指尖恒温预热', 'PREHEAT', 'hot', `D4184 PWM 开启，PI 加热膜升温至 ${temp.toFixed(1)}°C…`);
+    } else if (demoTime < 3.6) {
+      // Phase 2: Press down (Stiffness sensing)
+      const k = (demoTime - 2.2) / 1.4;
+      const ease = 1 - Math.pow(1 - k, 3);
+      zY = REST_Z_LOCAL_Y - (REST_Z_LOCAL_Y - CONTACT_Z_Y) * ease;
+      temp = 39.5;
+      if (k > 0.65) {
+        const pk = (k - 0.65) / 0.35;
+        fz = pk * 2.5;
+        panDrop = -pk * (currentMatKey === 'silicone' ? 0.24 : 0.06);
+        zY += panDrop;
+      }
+      piEmissiveMat.emissiveIntensity = 0.8;
+      mosLedMat.emissiveIntensity = 1.2;
+      setPhase('② 下压测量刚度', 'PRESS', '', 'Z 轴下压接触试样，HX711 实时测法向力 Fz。');
+    } else if (demoTime < 6.0) {
+      // Phase 3: Hold 2s + Heater OFF (Thermal decay)
+      const k = (demoTime - 3.6) / 2.4;
+      zY = CONTACT_Z_Y - (currentMatKey === 'silicone' ? 0.24 : 0.06);
+      panDrop = -(currentMatKey === 'silicone' ? 0.24 : 0.06);
+      fz = 2.5;
+      temp = 39.5 - prof.tempDrop * (1 - Math.exp(-3.0 * k));
+      piEmissiveMat.emissiveIntensity = 0.0;
+      mosLedMat.emissiveIntensity = 0.0;
+      espLedMat.emissive.setHex(0x38bdf8);
+      setPhase('③ 断电停留测温降', 'THERMAL', 'hot', `瞬间断电！2s 温降幅值预测：−${prof.tempDrop.toFixed(1)}°C（${prof.name}）`);
+    } else if (prof.needsSlide && demoTime < 8.4) {
+      // Phase 4: Adaptive Slide 20 mm (±1.0 unit -> 2.0 total)
+      const k = (demoTime - 6.0) / 2.4;
+      x = DEFAULT_X + Math.sin(k * Math.PI) * 2.0; // smooth slide out 20mm & return
+      zY = CONTACT_Z_Y - 0.06;
+      panDrop = -0.06;
+      fz = 1.8;
+      temp = 39.5 - prof.tempDrop;
+      vib = prof.vibRms * (0.75 + 0.5 * Math.abs(Math.sin(demoTime * 34)));
+      espLedMat.emissive.setHex(0x10b981);
+      setPhase('④ 触发按需短滑 20mm', 'SLIDE', 'ok', `初判置信度 ${prof.conf1}% < 85%，X 轴自动补滑采集 ADXL345 摩擦频谱！`);
+    } else {
+      const endStart = prof.needsSlide ? 8.4 : 6.0;
+      if (demoTime < endStart + 1.8) {
+        const k = (demoTime - endStart) / 1.8;
+        zY = CONTACT_Z_Y + (REST_Z_LOCAL_Y - CONTACT_Z_Y) * k;
+        temp = 39.5 - prof.tempDrop;
+        const msg = prof.needsSlide
+          ? `终判结果：${prof.name}（三模态融合置信度 ${prof.conf2}% · 已补滑）`
+          : `终判结果：${prof.name}（仅按压+停留置信度 ${prof.conf1}% · 免滑提速！）`;
+        setPhase('⑤ 抬起归位 · 识别完成', 'DONE', 'ok', msg);
+      } else {
+        demoTime = 0; sparkHistory = [];
+      }
+    }
+
+    xCarriageGroup.position.x = x;
+    zCarriageGroup.position.y = zY;
+    panGroup.position.y = panDrop;
+
+    document.getElementById('val-force').textContent = fz.toFixed(2) + ' N';
+    document.getElementById('val-temp').textContent = temp.toFixed(1) + '°C';
+    document.getElementById('val-vib').textContent = vib.toFixed(2) + ' g';
+
+    sparkHistory.push({ f: fz, t: temp, v: vib });
+    if (sparkHistory.length > 100) sparkHistory.shift();
+    drawSparkline();
+    rebuildUmbilical();
+  }
+
+  // Initial umbilical draw
+  rebuildUmbilical();
+
+  // -------------------------------------------------------------------------
+  // 14. Render Loop
+  // -------------------------------------------------------------------------
+  const clock = new THREE.Clock();
+  const tmpVec = new THREE.Vector3();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+
+    if (camAnim) {
+      camAnim.t += dt * 1.9;
+      const k = Math.min(1, camAnim.t);
+      const ease = 1 - Math.pow(1 - k, 3);
+      camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+      controls.target.lerpVectors(camAnim.startTgt, camAnim.endTgt, ease);
+      if (k >= 1) camAnim = null;
+    }
+
+    if (demoRunning) stepDemo(dt);
+    controls.update();
+    renderer.render(scene, camera);
+
+    // Project HTML callout pins
+    if (showLabels) {
+      const w = window.innerWidth, h = window.innerHeight;
+      labelEls.forEach(({ info, el }) => {
+        tmpVec.copy(info.pos());
+        tmpVec.project(camera);
+        if (tmpVec.z > 1) {
+          el.style.visibility = 'hidden';
+        } else {
+          el.style.visibility = 'visible';
+          el.style.left = ((tmpVec.x * 0.5 + 0.5) * w) + 'px';
+          el.style.top = ((-tmpVec.y * 0.5 + 0.5) * h) + 'px';
+        }
+      });
+    }
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+</script>
+</body>
+</html>

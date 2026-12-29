@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3D 打印件 STL 预览 · 仿生指尖悬臂支架 (100mm)</title>
+<style>
+  :root {
+    --panel: rgba(255, 255, 255, 0.90);
+    --border: rgba(15, 23, 42, 0.12);
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #2563eb;
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    background: radial-gradient(circle at 50% 42%, #f8fafc 0%, #e5ecf4 68%, #d7e1ed 100%);
+    color: var(--text);
+  }
+  #wrap { position: fixed; inset: 0; }
+  .hud-left {
+    position: fixed; top: 16px; left: 16px; z-index: 10;
+    width: 330px; background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .hud-left h1 { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .badge {
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    background: #dcfce7; color: #166534;
+  }
+  .hud-left p { font-size: 11.5px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+  .spec-table {
+    width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 11.5px;
+  }
+  .spec-table td { padding: 4px 0; border-bottom: 1px solid rgba(15,23,42,0.07); }
+  .spec-table td:first-child { color: var(--muted); }
+  .spec-table td:last-child { text-align: right; font-weight: 700; color: var(--text); }
+  .print-tip {
+    margin-top: 10px; padding: 8px 10px; border-radius: 8px;
+    background: #eff6ff; border-left: 3px solid #2563eb;
+    font-size: 11px; color: #1e3a8a; line-height: 1.5;
+  }
+  .hud-bottom {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 10;
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 14px; padding: 8px 12px;
+    box-shadow: var(--shadow); display: flex; align-items: center; gap: 8px;
+  }
+  .btn {
+    border: 1px solid var(--border); background: #fff; color: #334155;
+    padding: 6px 11px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; text-decoration: none; white-space: nowrap; transition: all 0.14s ease;
+  }
+  .btn:hover { background: #f1f5f9; }
+  .btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .btn.primary:hover { background: #1d4ed8; }
+  .dim-label {
+    position: fixed; transform: translate(-50%, -50%); pointer-events: none; z-index: 5;
+    background: rgba(15, 23, 42, 0.85); color: #fff; font-size: 11px; font-weight: 700;
+    padding: 2px 7px; border-radius: 5px; white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(15,23,42,0.2);
+  }
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<div id="dims"></div>
+
+<div class="hud-left">
+  <h1>仿生指尖悬臂支架 STL <span class="badge">免支撑 · 闭合流形</span></h1>
+  <p>直接加载真实待打印二进制 STL 文件渲染。拖拽 360° 核对尺寸与孔位，确认后可将 STL 直接发给朋友打印。</p>
+  <table class="spec-table">
+    <tr><td>总外廓尺寸</td><td>30 × 113 × 30 mm</td></tr>
+    <tr><td>滑台接触法兰</td><td>30 × 30 mm（厚 6 mm）</td></tr>
+    <tr><td>4 孔位与孔径</td><td>边距 5 mm（20×20 孔距）· Ø3.6 mm</td></tr>
+    <tr><td>悬臂有效中心距</td><td>100.0 mm（法兰面 → 指尖中心）</td></tr>
+    <tr><td>指尖压块尺寸</td><td>24 × 26 × 14 mm（顶装 ADXL / 底贴加热膜）</td></tr>
+    <tr><td>耗材与刚度</td><td>PLA 约 23 g · 3 N 下挠度 &lt; 0.04 mm</td></tr>
+  </table>
+  <div class="print-tip">
+    <b>给朋友的打印建议：</b>直接按当前默认 <b>Z=0 底面平放热床</b> 打印，<b>100% 无需支撑</b>！材料 PLA 或 PETG，层高 0.2 mm，壁厚 4 圈（1.6 mm），填充 30%–40%（Gyroid/网格），约 40 分钟打完。
+  </div>
+</div>
+
+<div class="hud-bottom">
+  <button class="btn active" data-cam="iso">等轴全景</button>
+  <button class="btn" data-cam="holes">法兰安装孔特写</button>
+  <button class="btn" data-cam="side">侧面轮廓</button>
+  <button class="btn" data-cam="top">俯视尺寸</button>
+  <button class="btn" id="btn-wire">线框叠加</button>
+  <a class="btn primary" href="./bionic_fingertip_arm_100mm.stl" download="仿生指尖悬臂支架_100mm_直接打印.stl">⬇ 下载 STL 文件</a>
+</div>
+
+<script src="./lib/three.min.js"></script>
+<script src="./lib/OrbitControls.js"></script>
+<script>
+(function () {
+  const wrap = document.getElementById('wrap');
+  const scene = new THREE.Scene();
+
+  const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.5, 1000);
+  camera.position.set(130, 88, 138);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  wrap.appendChild(renderer.domElement);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 14, 52);
+  controls.enableDamping = true;
+  controls.update();
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.9));
+  const key = new THREE.DirectionalLight(0xffffff, 0.95);
+  key.position.set(90, 160, 110);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  const sd = 110;
+  key.shadow.camera.left = -sd; key.shadow.camera.right = sd;
+  key.shadow.camera.top = sd; key.shadow.camera.bottom = -sd;
+  scene.add(key);
+
+  const fill = new THREE.DirectionalLight(0xcfe4ff, 0.48);
+  fill.position.set(-120, 70, -60);
+  scene.add(fill);
+
+  // Build plate grid (200x200mm PEI plate preview; STL Z->Three Y, STL Y->Three Z)
+  const bed = new THREE.Mesh(
+    new THREE.PlaneGeometry(240, 240),
+    new THREE.MeshStandardMaterial({ color: 0xdce4ee, roughness: 0.9 })
+  );
+  bed.rotation.x = -Math.PI / 2;
+  bed.position.set(0, -0.05, 56);
+  bed.receiveShadow = true;
+  scene.add(bed);
+  const grid = new THREE.GridHelper(220, 22, 0x94a3b8, 0xcbd5e1);
+  grid.position.set(0, 0, 56);
+  scene.add(grid);
+
+  // Parse Binary STL directly (STL X->X, STL Y->Z, STL Z->Y with proper handedness!)
+  // Wait: (X, Z, -Y) or rotateX(-PI/2) preserves right-handedness!
+  // Let's keep raw STL coordinates in a group and set stlGroup.rotation.x = -Math.PI / 2 (so STL +Z = Up, STL +Y = -Z -> then rotateY(PI) or adjust camera!)
+  // Actually: rotateX(-PI/2) maps (x, y, z) -> (x, z, -y). Then rotateY(PI) maps -> (-x, z, +y)!
+  // Since the part is X-symmetric (-x == +x), rotating X by -PI/2 and Y by PI puts:
+  //   STL Z (height 0..30) -> Three +Y (0..30)
+  //   STL Y (reach 0..113) -> Three +Z (0..113)
+  //   STL X (width -15..15) -> Three -X..+X (-15..15)
+  const stlGroup = new THREE.Group();
+  stlGroup.rotation.order = 'YXZ';
+  stlGroup.rotation.x = -Math.PI / 2;
+  stlGroup.rotation.y = Math.PI;
+  scene.add(stlGroup);
+
+  let wireMesh = null;
+
+  fetch('./bionic_fingertip_arm_100mm.stl')
+    .then(r => r.arrayBuffer())
+    .then(buf => {
+      const dv = new DataView(buf);
+      const triCount = dv.getUint32(80, true);
+      const positions = new Float32Array(triCount * 9);
+      const normals = new Float32Array(triCount * 9);
+      let off = 84;
+      for (let i = 0; i < triCount; i++) {
+        const nx = dv.getFloat32(off, true), ny = dv.getFloat32(off + 4, true), nz = dv.getFloat32(off + 8, true);
+        off += 12;
+        for (let k = 0; k < 3; k++) {
+          const idx = i * 9 + k * 3;
+          positions[idx]     = dv.getFloat32(off, true);
+          positions[idx + 1] = dv.getFloat32(off + 4, true);
+          positions[idx + 2] = dv.getFloat32(off + 8, true);
+          normals[idx] = nx; normals[idx + 1] = ny; normals[idx + 2] = nz;
+          off += 12;
+        }
+        off += 2;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0x3b82f6, roughness: 0.36, metalness: 0.14
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      stlGroup.add(mesh);
+
+      // Crisp CAD feature edges
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(geo, 22),
+        new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.45 })
+      );
+      stlGroup.add(edges);
+
+      wireMesh = new THREE.Mesh(
+        geo,
+        new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.25 })
+      );
+      wireMesh.visible = false;
+      stlGroup.add(wireMesh);
+    });
+
+  // Visual 3D dimension callout lines (in Three world coords: X width, Y height, Z reach 0..113)
+  const dimLineMat = new THREE.LineBasicMaterial({ color: 0xdc2626 });
+  function addDimLine(a, b) {
+    const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]);
+    scene.add(new THREE.Line(g, dimLineMat));
+  }
+  // 100mm center reach line
+  addDimLine([22, 1, 0], [22, 1, 100]);
+  addDimLine([15, 1, 0], [24, 1, 0]);
+  addDimLine([12, 1, 100], [24, 1, 100]);
+  // 30x30 flange lines
+  addDimLine([-15, 36, 0], [15, 36, 0]);
+  // Tip pad 24x26 line
+  addDimLine([-12, 18, 113], [12, 18, 113]);
+
+  const DIMS = [
+    { text: '法兰 30×30 mm · 4×Ø3.6 孔 (距边 5mm)', pos: new THREE.Vector3(0, 38, 2) },
+    { text: '有效臂长 100 mm（法兰面 → 指尖中心）', pos: new THREE.Vector3(24, 4, 50) },
+    { text: '指尖压块 24×26 mm（底面贴加热膜/硅胶）', pos: new THREE.Vector3(0, 21, 108) },
+    { text: '双扎带走线槽', pos: new THREE.Vector3(0, 26, 52) }
+  ];
+  const dimsRoot = document.getElementById('dims');
+  const dimEls = DIMS.map(d => {
+    const el = document.createElement('div');
+    el.className = 'dim-label';
+    el.textContent = d.text;
+    dimsRoot.appendChild(el);
+    return { d, el };
+  });
+
+  // Camera presets
+  const CAMS = {
+    iso:   { pos: [130, 88, 138], tgt: [0, 14, 52] },
+    holes: { pos: [52, 42, -72],  tgt: [0, 15, 6] },
+    side:  { pos: [175, 22, 56],  tgt: [0, 15, 56] },
+    top:   { pos: [0, 200, 56],   tgt: [0, 5, 56] }
+  };
+  let camAnim = null;
+  document.querySelectorAll('[data-cam]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-cam]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const p = CAMS[btn.dataset.cam];
+      camAnim = { sp: camera.position.clone(), st: controls.target.clone(), ep: new THREE.Vector3(...p.pos), et: new THREE.Vector3(...p.tgt), t: 0 };
+    });
+  });
+
+  document.getElementById('btn-wire').addEventListener('click', (e) => {
+    if (!wireMesh) return;
+    wireMesh.visible = !wireMesh.visible;
+    e.currentTarget.classList.toggle('active', wireMesh.visible);
+  });
+
+  const clock = new THREE.Clock();
+  const tv = new THREE.Vector3();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (camAnim) {
+      camAnim.t += dt * 2.2;
+      const k = Math.min(1, camAnim.t), ease = 1 - Math.pow(1 - k, 3);
+      camera.position.lerpVectors(camAnim.sp, camAnim.ep, ease);
+      controls.target.lerpVectors(camAnim.st, camAnim.et, ease);
+      if (k >= 1) camAnim = null;
+    }
+    controls.update();
+    renderer.render(scene, camera);
+
+    const w = window.innerWidth, h = window.innerHeight;
+    dimEls.forEach(({ d, el }) => {
+      tv.copy(d.pos).project(camera);
+      el.style.visibility = tv.z > 1 ? 'hidden' : 'visible';
+      el.style.left = ((tv.x * 0.5 + 0.5) * w) + 'px';
+      el.style.top = ((-tv.y * 0.5 + 0.5) * h) + 'px';
+    });
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+</script>
+</body>
+</html>
